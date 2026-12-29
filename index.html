@@ -35,7 +35,7 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 #name{font-size:60px;font-weight:700;line-height:1;color:var(--gold);min-width:104px;text-align:center}
 #say b{display:block;font-size:19px;line-height:1.25}#say span{display:block;color:#c9d3e6}#say .fg{color:var(--gold)}
 #bar{display:none}.play #bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 6px 6px;font-weight:600}.play #bar button{min-height:44px;background:#26334b;flex:none}
-.play header,.play .tips,.play .go,.play #speeds,.play #seq,.play #mine,.play #end{display:none}.play .case{padding-bottom:14px}.play #kb{height:clamp(190px,34vh,300px)}.play .now{min-height:92px;padding-bottom:8px}.play #ly{min-height:98px}
+.play header,.play .tips,.play .go,.play #speeds,.play #seq,.play #mine,.play #end{display:none}.play .case{padding-bottom:14px}.play #kb{height:clamp(190px,34vh,300px)}.play .now{min-height:92px;padding-bottom:8px}.play #ly{min-height:0;padding-bottom:8px}.play #rep{min-height:0;margin-bottom:6px}
 .w.nx{box-shadow:inset 0 0 0 4px var(--gold)}.k.nx{border:3px solid var(--gold)}
 #kb{position:relative;display:flex;height:210px;border-top:5px solid #ffd25e;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .w{flex:1;background:var(--key);border:1px solid #8f877c;border-radius:0 0 6px 6px;color:#2a231c;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 8px;min-height:0;font-size:17px;line-height:1.2}
@@ -62,11 +62,13 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 #air{grid-column:1/-1;position:relative;height:38px;border-radius:19px;background:#16233b;overflow:hidden;display:grid;place-items:center;font-weight:700;color:#fff}#air i{position:absolute;inset:0 auto 0 0;width:var(--l,100%);background:var(--gold)}#air b{position:relative;padding:0 12px;border-radius:12px;background:#0b1322cc;font-size:15px;line-height:24px}
 @media (max-height:700px){.play #lad,.play #val{height:190px}.play .v .tube{height:84px}.play .v.dn .cap{top:36px}}
 #cal{width:100%;background:none;box-shadow:inset 0 0 0 2px #ffffff55}.play #cal{display:none}
+#staff{margin:0 6px 10px;overflow:hidden;line-height:0}#staff svg{display:block;fill:#fff}#staff .ln{stroke:#ffffff66;stroke-width:1}#staff .bl{stroke:#ffffff66;stroke-width:1.2}#staff .lg,#staff .stm{stroke:#fff;stroke-width:1.3}#staff .ms{fill:#0b1322}#stN{transition:transform .18s ease-out}#staff .past{opacity:.38}#staff .now1{fill:var(--gold)}#staff .now1 .lg,#staff .now1 .stm{stroke:var(--gold)}
 .end{margin:0;padding:8px 6px 12px;font-size:14px;color:#c9d3e6;text-align:right}
 </style>
 <section class="case" aria-label="Trumpet">
 <div id="bar"><span></span><button id="again">Start again</button></div>
 <div class="now"><div id="name"></div><div id="say" aria-live="polite"></div></div>
+<div id="staff" role="img" aria-label="Music staff with the clé de sol. The yellow note is the one to play."></div>
 <p id="rep"></p>
 <div id="ly" lang="mul" dir="auto"></div>
 <div id="kb"></div><p class="end" id="end"></p></section>
@@ -98,6 +100,7 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 <li><b>Lips:</b> the same buttons can give different notes. The ladder on the left shows how high the note is. For a higher note, make your lips a little tighter and blow faster. For a lower note, relax them.</li>
 <li><b>White arrow:</b> while the page listens, it shows the note you are playing. Bring it to the yellow note.</li>
 <li><b>Air bar:</b> keep blowing until the yellow is gone. In First sounds you must hold the whole note. In songs, the page follows you if you go on early.</li>
+<li><b>Clé de sol:</b> the five lines show the same song in real music notes, and they move along as you play. The yellow note is the one to play now. A higher note sits higher. A full note is short, an empty note is held longer, and a small flag means quick.</li>
 <li><b>Same note again:</b> the dots show how many times to play it. Say "too" into the trumpet for each one, without stopping your air.</li>
 <li><b>Listen to me</b> waits for the right note, then moves on. It gives points and stars: 1 star for Slow, 2 for Medium, 3 for Normal speed. 3 stars open the next line. Put the phone 1 or 2 meters away.</li>
 <li><b>Today's practice:</b> four small tasks, about 10 minutes. Rest your lips for a minute between tasks, and stop if they hurt.</li>
@@ -279,6 +282,30 @@ function drain(){if(!hold)return;const q=Math.max(0,1-(performance.now()-hold.at
 function flush(){if(!mic||mic.pend==null)return false;const z=mic.pend;mic.pend=null;holdOff();finish(z);return true}
 const lad=w=>{const s=S[st.s],r=Math.max(7,s.hi-s.lo);return 84-(w-s.lo)/r*68};
 function draw(){if(!hold)return paint();const q=st.i;st.i=hold.i;try{paint()}finally{st.i=q}drain()}
+const SHIFT=()=>0;
+// Music staff. Sign shapes come from the Bravura font by Steinberg (SIL Open Font License 1.1).
+const GL={clef:'M376 415C374 427 376 428 382 434C398 449 419 470 438 491C522 583 572 702 572 815C572 902 548 988 507 1048C492 1070 466 1098 455 1098C441 1098 410 1072 390 1050C316 968 292 843 292 739C292 681 299 616 306 575C308 563 309 561 297 551C233 498 164 437 112 373C43 287 0 194 0 87C0 -87 119 -252 364 -252C387 -252 413 -250 433 -246C444 -244 446 -243 448 -255C460 -322 475 -409 475 -456C475 -604 375 -622 316 -622C262 -622 236 -606 236 -593C236 -586 245 -583 268 -576C299 -567 335 -540 335 -482C335 -427 300 -380 239 -380C172 -380 132 -433 132 -495C132 -560 171 -658 322 -658C389 -658 519 -628 519 -458C519 -401 501 -306 490 -244C488 -232 489 -233 503 -227C604 -187 671 -102 671 11C671 139 577 252 430 252C404 252 404 252 401 270ZM470 943C503 943 530 916 530 861C530 792 497 728 419 650C403 634 379 611 356 591C349 585 345 586 343 599C339 625 337 659 337 691C337 847 409 943 470 943ZM361 262C364 243 364 244 346 238C258 208 201 129 201 44C201 -46 248 -110 316 -133C324 -136 336 -139 343 -139C351 -139 355 -134 355 -128C355 -121 347 -118 340 -115C298 -97 268 -54 268 -8C268 49 307 92 368 109C384 113 386 112 388 101L438 -197C440 -208 439 -208 424 -211C408 -214 388 -216 368 -216C193 -216 80 -119 80 20C80 79 90 158 173 252C233 319 279 356 326 394C336 402 338 401 340 390ZM430 103C428 115 429 118 441 117C522 110 589 42 589 -46C589 -109 551 -160 495 -188C483 -194 481 -194 479 -182Z',b:'M97 -125C186 -125 295 -43 295 42C295 93 255 125 198 125C88 125 0 44 0 -42C0 -94 43 -125 97 -125Z',h:'M97 -125C262 -125 295 9 295 42C295 93 254 125 196 125C47 125 0 10 0 -42C0 -95 42 -125 97 -125ZM173 -46C128 -76 97 -87 75 -87C54 -87 42 -76 35 -64C32 -58 29 -51 29 -44C29 -22 51 5 120 45C170 74 201 84 221 84C240 84 251 75 258 63C261 57 264 51 264 44C264 24 243 0 173 -46Z',w:'M216 125C83 125 0 70 0 2C0 -65 57 -125 206 -125C370 -125 422 -68 422 2C422 73 309 125 216 125ZM111 63C122 98 159 103 190 103C259 103 314 29 314 -31C314 -38 313 -44 312 -50C307 -75 293 -92 268 -98C258 -101 247 -102 237 -102C228 -102 220 -101 211 -98C194 -93 178 -84 164 -72C156 -65 149 -58 143 -50C123 -27 108 7 108 39C108 47 109 55 111 63Z',fu:'M238 -790C238 -790 264 -695 264 -617C264 -492 212 -374 149 -274C98 -195 56 -109 40 -13C37 3 29 9 19 9C8 9 0 6 0 -6V-245C66 -257 161 -393 197 -478C212 -512 221 -569 221 -628C221 -673 214 -720 197 -765C195 -771 194 -776 194 -780C194 -796 204 -805 210 -809C211 -810 213 -810 215 -810C222 -810 234 -804 238 -790Z',fd:'M240 760C254 718 261 668 261 623C261 564 236 480 221 446C184 362 134 281 0 236V1C0 -9 8 -14 16 -14C25 -14 38 -8 40 8C57 103 131 190 182 269C245 368 306 487 306 612C306 690 286 761 278 793C275 804 269 808 262 808C250 808 237 796 237 777C237 772 238 766 240 760Z',su:'M272 -796C276 -791 279 -734 279 -686V-664C279 -622 268 -581 250 -544C250 -541 249 -539 249 -535C249 -533 249 -531 250 -528C253 -522 275 -462 275 -401C275 -388 274 -377 272 -365C262 -297 236 -269 164 -191C110 -133 54 -117 37 -11C35 0 23 2 17 2C11 2 0 -1 0 -8V-396H5C67 -398 138 -400 207 -540C230 -588 239 -637 239 -689C239 -718 236 -748 231 -778C230 -782 230 -784 230 -787C230 -801 237 -809 244 -811C247 -812 249 -813 252 -813C259 -813 266 -809 272 -796ZM209 -459C193 -434 176 -414 155 -390C108 -336 62 -312 41 -230C40 -229 40 -228 40 -227C40 -223 46 -217 54 -217H62C123 -217 177 -273 210 -322C228 -348 237 -379 237 -411C237 -418 237 -424 236 -431C234 -439 234 -449 229 -457C228 -460 221 -463 216 -463C213 -463 211 -462 209 -459Z',sd:'M240 786C246 754 249 720 249 687C249 634 240 581 217 533C148 393 67 390 5 388H0V1C0 -4 7 -9 17 -9C24 -9 35 -7 37 4C61 158 258 201 282 358C284 369 285 381 285 394C285 455 263 515 260 521C259 523 259 525 259 528C259 532 260 534 260 537C282 583 291 637 291 691C291 725 287 759 281 790C276 813 269 812 257 812C245 811 237 803 240 786ZM226 456C231 456 238 453 239 449C244 442 244 432 246 424C247 417 247 410 247 404C247 371 238 341 220 315C187 266 123 210 62 210H54C46 210 40 215 40 220C40 221 40 222 41 223C62 305 118 328 165 383C186 406 203 426 219 452C221 455 223 456 226 456Z',s:'M237 118C244 121 249 129 249 135V206C249 211 246 214 242 214C240 214 239 214 237 213C237 213 217 205 212 204C205 204 198 209 198 217V339C198 345 192 350 184 350C174 350 168 345 168 339V209C167 199 164 186 155 180C143 173 109 159 92 155C83 155 80 167 80 175V295C80 301 73 306 66 306C56 306 50 301 50 295V160C50 146 44 136 38 133C32 130 12 122 12 122C5 120 0 112 0 106V35C0 29 3 26 8 26C9 26 11 27 12 27C12 27 27 33 34 37C35 37 36 38 37 38C44 38 50 28 50 20V-79C50 -90 45 -99 39 -102C33 -104 12 -113 12 -113C5 -115 0 -123 0 -129V-200C0 -206 3 -209 8 -209C9 -209 11 -208 12 -208C12 -208 26 -202 35 -199C36 -198 37 -198 38 -198C45 -198 50 -209 50 -214V-337C50 -343 56 -348 63 -348C73 -348 80 -343 80 -337V-198C80 -185 85 -178 90 -176L151 -151C152 -151 154 -150 155 -150C163 -150 168 -162 168 -168V-293C168 -299 174 -304 181 -304C192 -304 198 -299 198 -293V-151C198 -143 202 -131 209 -128C216 -125 237 -117 237 -117C244 -114 249 -106 249 -100V-29C249 -24 246 -21 242 -21C240 -21 239 -21 237 -22L211 -32C205 -32 198 -26 198 -14V79C198 86 203 105 211 108ZM168 -45C162 -65 115 -85 92 -85C86 -85 81 -83 80 -80C78 -76 77 -54 77 -30C77 1 78 36 80 44C82 61 128 82 153 82C160 82 166 80 168 76C170 71 172 46 172 19C172 -8 170 -36 168 -45Z',f:'M12 -170C15 -174 18 -175 21 -175C24 -175 27 -173 27 -173C57 -156 81 -129 106 -112C195 -50 226 11 226 57C226 114 182 150 136 153C129 153 122 152 115 150C104 147 92 143 81 136C75 131 64 122 59 122C57 122 56 122 54 123C47 126 43 133 43 140C44 162 50 402 50 422C50 433 41 439 31 439C17 439 1 429 0 411C0 411 4 -160 12 -170ZM47 -81C47 -81 44 -21 44 19C44 35 45 47 46 51C50 63 76 85 90 93C99 98 108 100 116 100C126 100 135 96 141 89C151 78 157 61 157 42C157 24 152 3 140 -18C127 -42 98 -74 68 -93C64 -95 61 -96 58 -96C49 -96 47 -86 47 -81Z'};
+let staffKey='',staffX=[],staffW=0;
+const SPC=9,LET='CDEFGAB';
+function staff(){
+  const s=S[st.s],A=list(),K=st.s+'-'+st.p,box=$('staff');
+  if(K!==staffKey){staffKey=K;
+    const all=s.steps.flatMap(t=>t[1].flatMap(n=>n.keys.map(k=>k[0]))),sh=SHIFT(all),pos=m=>{const n=NM[(m+sh)%12];return[(Math.floor((m+sh)/12)-1)*7+LET.indexOf(n[0])-30,n[1]==='♯'?'s':n[1]?'f':'']};
+    const P=A.flatMap(n=>n.keys.map(k=>pos(k[0])[0])),hi=Math.max(8,...P),lo=Math.min(0,...P),top=Math.max(1.6,(hi-8)/2+1),H=(4+top+Math.max(1.8,-lo/2+1))*SPC,base=(4+top)*SPC,y=p=>base-p*SPC/2,g=(k,x,yy)=>`<path d="${GL[k]}" transform="translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${SPC/250} ${-SPC/250})"/>`;
+    let x=62,out='';staffX=[];
+    A.forEach((n,i)=>{const q=n.keys.map(k=>pos(k[0])).sort((a,b)=>a[0]-b[0]),b=n.b||1,ac=q.some(a=>a[1]);let o='';
+      if(n.line&&i){out+=`<path class="bl" d="M${x-10} ${y(8)}V${y(0)}"/>`;x+=8}
+      if(ac)x+=9;staffX.push(x);
+      const head=b>=4?'w':b>=2?'h':'b',hw=(head==='w'?1.69:1.18)*SPC,dot=[.75,1.5,3,6].includes(b),up=q[0][0]+q.at(-1)[0]<8;
+      for(const [p,a] of q){o+=g(head,x,y(p));if(a)o+=g(a,x-11,y(p));if(dot)o+=`<circle cx="${x+hw+5}" cy="${y(p)-(p%2?0:SPC/2)}" r="1.9"/>`;
+        for(let l=-2;l>=p;l-=2)o+=`<path class="lg" d="M${x-3} ${y(l)}h${hw+6}"/>`;for(let l=10;l<=p;l+=2)o+=`<path class="lg" d="M${x-3} ${y(l)}h${hw+6}"/>`}
+      if(head!=='w'){const X=up?x+hw-.6:x+.6,e=up?y(q.at(-1)[0])-3.4*SPC:y(q[0][0])+3.4*SPC;o+=`<path class="stm" d="M${X} ${up?y(q[0][0])-1.5:y(q.at(-1)[0])+1.5}V${e}"/>`;if(b<1)o+=g((b<=.375?'s':'f')+(up?'u':'d'),X-.6,e)}
+      out+=`<g class="n">${o}</g>`;x+=hw+(b<1?17:15+9*Math.min(b,4))});
+    staffW=x+6;
+    const ln=(a,b)=>[0,2,4,6,8].map(l=>`<path class="ln" d="M${a} ${y(l)}H${b}"/>`).join('');
+    box.innerHTML=`<svg width="100%" height="${H.toFixed(0)}" aria-hidden="true">${ln(0,2000)}<g id="stN">${out}</g><rect width="40" height="${H.toFixed(0)}" class="ms"/>${ln(0,40)}${g('clef',7,y(2))}</svg>`}
+  const w=box.clientWidth||360,N=$('stN');N.style.transform='translateX('+Math.min(0,Math.max(Math.min(0,w-staffW),w*.36-staffX[st.i])).toFixed(1)+'px)';
+  [...N.querySelectorAll('.n')].forEach((e,i)=>e.setAttribute('class','n'+(i<st.i?' past':i===st.i?' now1':'')))}
 function paint(){
   fix();const s=S[st.s],x=list()[st.i],on=new Map(x.keys),y=list()[st.i+1],nxt=x.keys.length===1&&y&&!on.has(y.keys[0][0])?y.keys[0][0]:0;
   if(!CATS[st.c])st.c=Math.max(0,CATS.findIndex(q=>q[1].includes(st.s)));const O=CATS[st.c][1];
@@ -300,7 +327,7 @@ function paint(){
   const A=list(),same=(a,b)=>a&&b&&a.keys.map(k=>k[0]).join()===b.keys.map(k=>k[0]).join();
   let a0=st.i,a1=st.i;while(same(A[a0-1],x))a0--;while(same(A[a1+1],x))a1++;const tot=a1-a0+1,no=st.i-a0+(hold&&!timer?1:0);
   $('rep').innerHTML=tot>1?`Play ${x.n} ${tot} times <span aria-label="${no} done">${Array.from({length:tot},(_,i)=>`<i class="${i<no?'d':''}"></i>`).join('')}</span>`:'';
-  lyrics();
+  lyrics();staff();
   $('cal').textContent=TR!==-2&&TR!==0?'Trumpet tuned ✓ Tune again':'Tune my trumpet';if(cal)$('goal').textContent='Play the 5 notes, one at a time. Keep each one steady.';
   $('play').textContent=timer?'Stop':'Play for me';
   try{localStorage.setItem('trumpet',JSON.stringify(st))}catch(e){}
