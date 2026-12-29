@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Beginner trumpet practice</title>
+<meta name="claude:search" content="A beginner trumpet practice page. Three valves show which buttons to press, a ladder shows how high or low the lips should go, and a yellow air bar drains while a note is held. A listening mode uses the microphone, waits for the right note, and says if the note is too high or too low. It has long-note lessons, simple songs, carols and Maronite hymns, words like karaoke, stars, points, levels and a short daily practice. Deep blue with brass yellow valves.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--felt:#1b3f7a;--deep:#122c58;--case:#0b1322;--ink:#fff;--gold:#ffd25e;--key:#fbf8f2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--felt);color:var(--ink);font:17px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:auto}
+h1{font-size:27px;line-height:1.05;margin:0}h2{font-size:24px;line-height:1.1;margin:0 0 12px}
+button{font:600 16px Outfit,system-ui,sans-serif;min-height:46px;border:0;border-radius:10px;padding:8px 16px;background:var(--deep);color:#fff;cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true]{background:#fff;color:#0f2850}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>
+header{padding:22px 16px 14px;display:grid;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}#pts{margin:0;font-size:19px;font-weight:700;color:var(--gold);white-space:nowrap}
+#dayb{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;color:#0f2850;min-height:56px;font-size:18px;text-align:left}#dayb small{font-size:15px;font-weight:400}
+#day{background:var(--deep);border-radius:12px;padding:14px;display:grid;gap:8px}#day[hidden]{display:none}#day p{margin:0;font-size:16px}
+#day button{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;text-align:left;background:var(--felt);line-height:1.25}#day button small{display:block;font-size:14px;font-weight:400;color:#d3e0f7}#day button b{width:30px;height:30px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font-size:15px}#day .ok b{background:var(--gold);color:#2b1d00}#day #go{display:block;text-align:center;background:var(--gold);color:#2b1d00;min-height:54px;font-size:18px}
+#songs button small{display:block;font-size:13px;font-weight:400;line-height:1.2}
+#cats{display:grid;grid-template-columns:repeat(4,auto);border-bottom:2px solid var(--deep)}#cats button{background:none;border-radius:0;padding:6px 2px;font-size:16px;border-bottom:4px solid transparent;margin-bottom:-2px}#cats button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+#songs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:3px 16px}#songs button{flex:none}
+#steps button{display:grid;justify-items:center;line-height:1.25}#steps small{font-size:15px;font-weight:400;letter-spacing:1px}#steps [aria-disabled=true]{opacity:.62}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1 1 auto}
+</style>
+<header><div class="top"><h1>Trumpet practice</h1><p id="pts" aria-label="Points"></p></div>
+<button id="dayb" aria-expanded="false"></button><section id="day" aria-label="Today's practice" hidden></section><div id="cats"></div><div class="row scroll" id="songs"></div><div class="row" id="steps"></div></header>
+<style>
+.case{background:var(--case);padding:16px 10px 0}
+.now{display:flex;align-items:center;gap:16px;padding:0 6px 14px;min-height:104px}
+#name{font-size:60px;font-weight:700;line-height:1;color:var(--gold);min-width:104px;text-align:center}
+#say b{display:block;font-size:19px;line-height:1.25}#say span{display:block;color:#c9d3e6}#say .fg{color:var(--gold)}
+#bar{display:none}.play #bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 6px 6px;font-weight:600}.play #bar button{min-height:44px;background:#26334b;flex:none}
+.play header,.play .tips,.play .go,.play #speeds,.play #seq,.play #mine,.play #end{display:none}.play .case{padding-bottom:14px}.play #kb{height:clamp(190px,34vh,300px)}.play .now{min-height:92px;padding-bottom:8px}.play #ly{min-height:98px}
+.w.nx{box-shadow:inset 0 0 0 4px var(--gold)}.k.nx{border:3px solid var(--gold)}
+#kb{position:relative;display:flex;height:210px;border-top:5px solid #ffd25e;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.w{flex:1;background:var(--key);border:1px solid #8f877c;border-radius:0 0 6px 6px;color:#2a231c;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 8px;min-height:0;font-size:17px;line-height:1.2}
+.w small{font-size:13px;font-weight:400;color:#6a6055}
+.k{position:absolute;top:0;height:58%;background:#0b1322;border-radius:0 0 5px 5px;border:1px solid #000;color:#fff;min-height:0;padding:0 0 6px;display:flex;align-items:flex-end;justify-content:center;font-size:14px}
+.on{background:var(--gold);color:#221a08}.on small{color:#221a08}
+.f{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#1b3f7a;color:#fff;font-size:15px;margin-bottom:5px}
+.k .f{width:20px;height:20px;font-size:13px;margin:0}
+#rep{margin:0 6px 10px;min-height:28px;text-align:center;font-size:17px;font-weight:600;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}#rep span{display:flex;gap:5px}#rep i{width:14px;height:14px;border-radius:50%;border:2px solid var(--gold)}#rep i.d{background:var(--gold)}
+#kb .on.dr{background:linear-gradient(var(--gold),var(--gold)) 50% 100%/100% var(--l,100%) no-repeat var(--key)}#kb .k.on.dr{background-color:#0b1322}
+@keyframes hit{from{background:#fff;box-shadow:inset 0 0 0 4px var(--gold)}}#kb .on{animation:hit .28s ease-out}
+#ly{padding:2px 6px 14px;text-align:center;min-height:104px}#ly[hidden]{display:none}#ly p{margin:0;font-size:25px;font-weight:600;line-height:1.3}#ly .nx{font-size:17px;font-weight:400;color:#a5b3cc;margin-top:4px}
+#ly .was{color:var(--gold)}#ly .is{color:var(--gold);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+#ly .run{color:transparent;background:linear-gradient(90deg,var(--gold) 50%,#fff 50%) 100% 0/200% 100%;-webkit-background-clip:text;background-clip:text;animation:fill var(--d) linear forwards;text-decoration-color:var(--gold)}@keyframes fill{to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){#ly .run{color:var(--gold);background:none}}
+#kb{height:auto!important;border:0;display:grid;grid-template-columns:104px 1fr;gap:12px 16px;padding:0 6px 4px}
+#lad{position:relative;height:218px;background:#16233b;border-radius:10px}#lad span{position:absolute;left:0;right:0;text-align:center;font-size:12px;line-height:1.2;color:#c9d3e6}#lad button{position:absolute;left:42px;width:44px;height:24px;min-height:0;padding:0;margin-top:-12px;font-size:14px;background:none;color:#c9d3e6;border-radius:6px}#lad button::before{content:"";position:absolute;inset:-6px}
+#lad .on{background:var(--gold);color:#221a08;font-weight:700}#lad .nx{box-shadow:inset 0 0 0 2px var(--gold)}
+#ear{position:absolute;left:12px;width:0;height:0;margin-top:-9px;border:9px solid transparent;border-left:18px solid #fff;transition:top .08s}#ear[hidden]{display:none}
+#val{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;height:218px}
+.v{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.v .cap{position:absolute;top:0;width:min(100%,74px);height:44px;border-radius:12px;background:#e9edf5;color:#1a2438;display:grid;place-items:center;font-size:24px;font-weight:700;z-index:1;transition:top .09s}
+.v .rod{position:absolute;top:40px;width:14px;height:70px;background:#97a3b8}.v .tube{position:relative;z-index:1;width:min(88%,64px);height:104px;border-radius:8px 8px 14px 14px;background:linear-gradient(90deg,#a87a1e,#f3cf6b 32%,#c4922c 62%,#8a6216);border-top:8px solid #f7dc8b}
+.v small{margin-top:6px;font-size:14px;color:#c9d3e6}.v.dn .cap{top:48px;background:var(--gold);color:#221a08;box-shadow:0 0 0 4px #fff}.v.dn .rod{top:90px;height:20px}.v.nx .cap{box-shadow:0 0 0 4px var(--gold)}.v.dn small{color:var(--gold);font-weight:700}
+#air{grid-column:1/-1;position:relative;height:38px;border-radius:19px;background:#16233b;overflow:hidden;display:grid;place-items:center;font-weight:700;color:#fff}#air i{position:absolute;inset:0 auto 0 0;width:var(--l,100%);background:var(--gold)}#air b{position:relative;padding:0 12px;border-radius:12px;background:#0b1322cc;font-size:15px;line-height:24px}
+@media (max-height:700px){.play #lad,.play #val{height:190px}.play .v .tube{height:84px}.play .v.dn .cap{top:36px}}
+.end{margin:0;padding:8px 6px 12px;font-size:14px;color:#c9d3e6;text-align:right}
+</style>
+<section class="case" aria-label="Trumpet">
+<div id="bar"><span></span><button id="again">Start again</button></div>
+<div class="now"><div id="name"></div><div id="say" aria-live="polite"></div></div>
+<p id="rep"></p>
+<div id="ly" lang="mul" dir="auto"></div>
+<div id="kb"></div><p class="end" id="end"></p></section>
+<style>
+.ctl{padding:16px;display:grid;gap:12px}
+.go{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px}.go button{min-height:58px;font-size:18px}
+#play{background:var(--gold);color:#2b1d00}
+#listen{min-height:58px;font-size:18px;border:2px solid var(--gold)}#lvl{display:flex;align-items:center;gap:12px;font-size:15px}#lvl[hidden]{display:none}#lvl div{flex:1;height:12px;border-radius:6px;background:var(--case);overflow:hidden}#lvl i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:0 0;transform:scaleX(0)}#goal{margin:0;font-size:16px}#heard{margin:0;padding:10px 14px;background:var(--case);border-radius:10px}#heard[hidden]{display:none}
+#seq{display:flex;flex-wrap:wrap;gap:6px}
+#seq button{padding:6px 10px;min-width:46px;min-height:44px}#seq button[aria-current=true]{background:var(--gold);color:#2b1d00}
+#seq i{flex-basis:100%;font-style:normal;font-size:14px;color:#d3e0f7;margin-top:4px}
+#mine label{display:block;margin-bottom:8px}#mine textarea{width:100%;font:18px/1.5 Outfit,system-ui,sans-serif;padding:10px 12px;border:0;border-radius:10px;background:#fff;color:#221a08}
+#res{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:520px;margin:auto;background:#fff;color:#221a08;border-radius:14px;padding:14px 18px;text-align:center;z-index:5;box-shadow:0 6px 24px #0008}#res[hidden]{display:none}#res b{display:block;font-size:30px;line-height:1.2;color:#1b3f7a;letter-spacing:3px}#res span{font-size:17px}
+.tips{background:var(--deep);padding:26px 16px 34px}.tips ul{margin:0;padding-left:20px}.tips .row button{background:var(--felt)}.tips a{color:var(--gold)}.tips li{margin:8px 0;max-width:62ch}
+</style>
+<section class="ctl" aria-label="Controls">
+<div class="go"><button id="back">Back</button><button id="play">Play for me</button><button id="next">Next</button></div>
+<p id="heard" role="status" hidden></p>
+<button id="listen" aria-pressed="false">Listen to me</button>
+<div id="lvl" hidden><span>Microphone</span><div><i></i></div></div>
+<p id="goal"></p>
+<div class="row" id="speeds"></div>
+<div id="seq"></div>
+<div id="mine" hidden><label for="own">Words of Mouranatah: type or paste the chorus, one line for each of the 4 lines</label><textarea id="own" rows="4" dir="auto" autocomplete="off"></textarea></div></section>
+<section class="tips"><h2>How to use it</h2><ul>
+<li><b>First sound:</b> close your lips, say "mmm", then blow so that they buzz. Put the mouthpiece in the middle of your lips and keep buzzing. A bad sound is normal in the first days.</li>
+<li><b>Buttons:</b> use your right hand. Button 1 is the pointer finger, 2 the middle finger, 3 the ring finger. Yellow buttons are pressed all the way down. If none is yellow, press nothing.</li>
+<li><b>Lips:</b> the same buttons can give different notes. The ladder on the left shows how high the note is. For a higher note, make your lips a little tighter and blow faster. For a lower note, relax them.</li>
+<li><b>White arrow:</b> while the page listens, it shows the note you are playing. Bring it to the yellow note.</li>
+<li><b>Air bar:</b> keep blowing until the yellow is gone. In First sounds you must hold the whole note. In songs, the page follows you if you go on early.</li>
+<li><b>Same note again:</b> the dots show how many times to play it. Say "too" into the trumpet for each one, without stopping your air.</li>
+<li><b>Listen to me</b> waits for the right note, then moves on. It gives points and stars: 1 star for Slow, 2 for Medium, 3 for Normal speed. 3 stars open the next line. Put the phone 1 or 2 meters away.</li>
+<li><b>Today's practice:</b> four small tasks, about 10 minutes. Rest your lips for a minute between tasks, and stop if they hurt.</li>
+<li><b>No trumpet yet?</b> Press <b>Next</b> or <b>Play for me</b> to see the buttons and hear each song.</li>
+<li><b>With your piano:</b> most trumpets are in B♭, so a trumpet C sounds like B♭ on the piano. The notes here are written for trumpet. A few songs have a different key from the piano page, to suit beginners.</li>
+<li><b>Talking:</b> the page ignores most voices, but singing a steady note can still count. Your sound stays on your phone and is not recorded.</li>
+<li>Trumpet is loud. At home, a practice mute helps, and the page can still hear you if the phone is close.</li>
+<li><b>Hymns:</b> notes follow the <a href="https://www.sjmaronite.org/files/liturgy/Music_Book.pdf">Maronite Music Book</a> (2012) and <a href="https://irp.cdn-website.com/7490b026/files/uploaded/Liturgical+RItes+2016+2020+2025.pdf">Liturgical Music for the Maronite Church</a>, moved to a key that suits the trumpet. The speed is a suggestion.</li>
+<li>No sound? Turn off silent mode on your phone and raise the volume.</li></ul>
+<p style="margin:18px 0 8px">My trumpet is in (most are B♭):</p><div class="row" id="key"></div>
+<div class="row" style="margin-top:20px"><button id="open">Open all lines</button><button id="reset">Reset my points</button></div></section>
+<div id="res" role="status" hidden><b></b><span></span></div></main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const L='CBAGFED',midi=n=>96-12*Math.floor((n-1)/7)-[0,1,3,5,7,8,10][(n-1)%7];
+const CH={Am:[17,15,13],F:[19,17,15],G:[18,16,14],C:[22,20,18],Dm:[21,19,17],E:[20,18.5,16]};
+const m=k=>k===18.5?68:midi(k),nm=k=>k===18.5?'G♯':L[(k-1)%7];
+const c=(n,cue,line)=>({n,cue,line,b:4,keys:CH[n].map((k,i)=>[m(k),[5,3,1][i]]),t:CH[n].map(nm).join(' + ')});
+const drill=a=>[...a,...a].map(n=>c(n,'Left hand, count 1-2-3-4'));
+const chorus=[['Am','Line 1, first word',1],['F','Line 1, on "ta3a"'],['G','Line 2, start',2],['C','Line 2, last word'],['E','Line 2, right after'],['Am','Line 3, start',3],['F','Line 3, on "jayi"'],['Dm','Line 4, start',4],['G','Line 4, middle'],['C','Line 4, last word'],['E','Line 4, right after'],['Am','The end']].map(x=>c(...x));
+const note=(line,ks,fs,ws,bs)=>ks.map((k,i)=>({n:nm(k)+(k===4?'↑':''),cue:'"'+ws[i]+'"',line:i?0:line,b:bs[i],keys:[[midi(k),fs[i]]],t:'White key '+k+' from the right'}));
+const B=[.75,.25,1,1,1,2],W=['Hap','py','birth','day','to','you'];
+const H=[note(1,[11,11,10,11,8,9],[1,1,2,1,4,3],W,B),note(2,[11,11,10,11,7,8],[1,1,2,1,5,4],W,B),
+note(3,[11,11,4,6,8,9,10],[1,1,5,4,2,1,2],['Hap','py','birth','day','dear','na','me'],[.75,.25,1,1,1,1,2]),note(4,[5,5,6,8,7,8],[5,5,4,2,3,2],W,B)];
+const S=[{n:'Mouranatah',lo:22,hi:13,end:'Count the white keys from the right end',steps:[['Am, F',drill(['Am','F'])],['G, C',drill(['G','C'])],['Dm, E',drill(['Dm','E'])],...[[0,2],[2,5],[5,7],[7,12]].map((a,i)=>['Line '+(i+1),chorus.slice(...a)]),['Whole chorus',chorus]]},
+{n:'Happy Birthday',lo:12,hi:1,end:'Right end of your keyboard',steps:[...H.map((h,i)=>['Line '+(i+1),h]),['Whole song',H.flat()]]}];
+// Tunes: each note is key from the right : finger : counts. # is the black key just right of it.
+const cnt=b=>b<1?'Time: quick':b===1?'Time: 1 count':b===1.5?'Time: 1 and a half counts':'Time: hold for '+b+' counts';
+const tune=(n,lo,hi,rows,order,words)=>{const ls=rows.map((x,l)=>x.split(' ').map((q,i)=>{const [k,f,b]=q.split(':'),d=parseInt(k),h=k.endsWith('#');
+  return {n:nm(d)+(h?'♯':''),cue:(words?(w=>w==='~'?'(same word) ':'"'+w+'" ')(words[l].split(' ')[i]):'')+cnt(+b),line:i?0:l+1,b:+b,keys:[[midi(d)+(h?1:0),+f]],t:h?'Black key just right of white key '+d:'White key '+d+' from the right'}}));
+  S.push({n,lo,hi,end:hi===1?'Right end of your keyboard':'Count the white keys from the right end',steps:[...ls.map((l,i)=>['Line '+(i+1),l]),['Whole song',order.flatMap(i=>ls[i])]]})};
+tune("Jingle Bells",12,1,["6:3:1 6:3:1 6:3:2 6:3:1 6:3:1 6:3:2 6:3:1 4:5:1 8:1:1.5 7:2:.5 6:3:4", "5:4:1 5:4:1 5:4:1.5 5:4:.5 5:4:1 6:3:1 6:3:1 6:3:.5 6:3:.5 6:3:1 7:2:1 7:2:1 6:3:1 7:2:2 4:5:2", "5:4:1 5:4:1 5:4:1.5 5:4:.5 5:4:1 6:3:1 6:3:1 6:3:.5 6:3:.5 4:5:1 4:5:1 5:4:1 7:2:1 8:1:4"],[0, 1, 0, 2]);
+tune("Silent Night",15,5,["11:3:1.5 10:4:.5 11:3:1 13:1:3 11:3:1.5 10:4:.5 11:3:1 13:1:3", "7:5:2 7:5:1 9:3:3 8:4:2 8:4:1 11:1:3", "10:2:2 10:2:1 8:4:1.5 9:3:.5 10:2:1 11:3:1.5 10:4:.5 11:3:1 13:1:3", "7:4:2 7:4:1 5:5:1.5 7:4:.5 9:2:1 8:3:3 6:5:3", "8:5:1.5 11:3:.5 13:1:1 11:5:1.5 12:4:.5 14:2:1 15:1:5"],[0, 1, 2, 2, 3, 4]);
+tune("Twinkle Twinkle",12,1,["8:1:1 8:1:1 4:4:1 4:4:1 3:5:1 3:5:1 4:4:2", "5:4:1 5:4:1 6:3:1 6:3:1 7:2:1 7:2:1 8:1:2", "4:5:1 4:5:1 5:4:1 5:4:1 6:3:1 6:3:1 7:2:2"],[0, 1, 2, 2, 0, 1]);
+tune("Ode to Joy",12,1,["6:3:1 6:3:1 5:4:1 4:5:1 4:5:1 5:4:1 6:3:1 7:2:1 8:1:1 8:1:1 7:2:1 6:3:1 6:3:1.5 7:2:.5 7:2:2", "6:3:1 6:3:1 5:4:1 4:5:1 4:5:1 5:4:1 6:3:1 7:2:1 8:1:1 8:1:1 7:2:1 6:3:1 7:2:1.5 8:1:.5 8:1:2", "7:2:1 7:2:1 6:3:1 8:1:1 7:2:1 6:3:.5 5:4:.5 6:3:1 8:1:1 7:2:1 6:3:.5 5:4:.5 6:3:1 7:2:1 8:1:1 7:2:1 11:1:2"],[0, 1, 2, 1]);
+tune("Für Elise",15,5,["6:5:.5 7#:4:.5 6:5:.5 7#:4:.5 6:5:.5 9:2:.5 7:4:.5 8:3:.5 10:1:1.5", "15:1:.5 13:2:.5 10:4:.5 9:5:1.5 13:1:.5 11#:2:.5 9:4:.5 8:5:1.5", "15:1:.5 13:2:.5 10:4:.5 9:5:1.5 13:1:.5 8:5:.5 9:4:.5 10:3:2"],[0, 1, 0, 2]);
+// Traditional Syriac Maronite chants
+tune("Qadishat Aloho",15,8,["12#:3:1 12#:3:1 12#:3:2 12#:3:1 12#:3:1 11:4:1 10:5:1", "12#:3:1 11:4:1 10:5:2 10:5:1 10:5:1 10:5:1 11:4:1", "12#:3:1 12#:3:1 12#:3:1 12#:3:1 11:4:.5 10:5:.5 11:4:.5 12#:3:.5 13:2:4 14:1:4", "13:2:1 12#:3:1 11:4:1 13:2:1 11:4:2 12#:3:2"],[0, 1, 2, 3],["qa dee shat a lo ho ~", "qa dee shat ha yel to no", "qa dee shat lo mo ~ yoo ~ to ~", "it ra ham a lain ~"]);
+tune("Lbaitokh Aloho",15,8,["11:4:1 11:4:1 11:4:1 11:4:1 10:5:1 10:5:1 10:5:1 11:4:1", "11:4:1 11:4:1 11:4:1 11:4:1 10:5:1 10:5:1 10:5:1 11:4:1", "11:4:1 11:4:1 11:4:1 11:4:1 11:4:1 11:4:1 11:4:1 11:4:1 10:5:1", "12:3:3 10:5:1 11:4:1 12:3:1 13:2:2 14:1:4", "11:4:1 11:4:1 11:4:1 11:4:1 11:4:2 10:5:1 10:5:.5 11:4:.5 12:3:1 12:3:1", "10:5:1 10:5:1 10:5:1 10:5:1 11:4:1 10:5:1 12:3:3 10:5:1 11:4:1 12:3:1 13:2:2 14:1:4"],[0, 1, 2, 3, 2, 3, 4, 5],["lbai tokh a lo ho eh let ~", "waq dom beem dee lokh segh det ~", "mal ko shma yo no ha so lee khool", "dah ~ teet ~ ~ lokh", "a lo ho nqa bel qoor bo ~ nokh oo", "ne tra ham a lain ~ bas ~ loo ~ ~ tokh"]);
+tune("Bnuhrokh (Light)",15,8,["13:1:1 12#:2:1 11:3:1 12#:2:1 13:1:2", "10:4:1 10:4:1 10:4:1 11:3:1 10:4:1 9:5:1 10:4:1 11:3:1 13:1:1 12#:2:1 11:3:1 12#:2:1 13:1:2", "10:4:1 10:4:1 11:3:1 12#:2:1 13:1:1 12#:2:1 11:3:2", "10:4:1 11:3:1 12#:2:1 13:1:1 12#:2:2 11:3:1 12#:2:1 13:1:4"],[0, 1, 1, 2, 3],["hal le loo ~ ya", "bnooh rokh ho zeh nan nooh ro yeh shoo mleh nooh ~ ro", "an har lan bnooh rokh ga yo", "ooha do lan bden heh dsaf ~ rokh"]);
+// Traditional songs and carols
+tune("Frère Jacques",12,1,["8:1:1 7:2:1 6:3:1 8:1:1", "6:3:1 5:4:1 4:5:2", "4:4:.5 3:5:.5 4:4:.5 5:3:.5 6:2:1 8:1:1", "8:4:1 11:1:1 8:4:2"],[0, 0, 1, 1, 2, 2, 3, 3]);
+tune("Mary Had a Little Lamb",12,1,["6:3:1 7:2:1 8:1:1 7:2:1 6:3:1 6:3:1 6:3:2", "7:2:1 7:2:1 7:2:2 6:3:1 4:5:1 4:5:2", "6:3:1 7:2:1 8:1:1 7:2:1 6:3:1 6:3:1 6:3:1 6:3:1", "7:2:1 7:2:1 6:3:1 7:2:1 8:1:4"],[0, 1, 2, 3]);
+tune("London Bridge",12,1,["4:4:1.5 3:5:.5 4:4:1 5:3:1 6:2:1 5:3:1 4:4:2", "7:1:1 6:2:1 5:3:2 6:2:1 5:3:1 4:4:2", "7:2:2 4:5:2 6:3:1 8:1:3"],[0, 1, 0, 2]);
+tune("We Wish You a Merry Christmas",12,1,["11:1:1 8:3:1 8:3:.5 7:4:.5 8:3:.5 9:2:.5 10:1:1 10:1:1", "10:1:1 7:4:1 7:4:.5 6:5:.5 7:4:.5 8:3:.5 9:2:1 11:1:1", "11:1:1 6:4:1 6:4:.5 5:5:.5 6:4:.5 7:3:.5 8:2:1 10:1:1", "11:1:.5 11:1:.5 10:1:1 7:4:1 9:2:1 8:3:2", "11:1:1 8:4:1 8:4:1 8:4:1 9:3:2 9:3:1 8:4:1 9:3:1 10:2:1 11:1:2", "7:2:1 6:3:1 7:2:1 8:1:1 4:5:1 11:1:1 11:1:.5 11:1:.5 10:1:1 7:4:1 9:2:1 8:3:2"],[0, 1, 2, 3, 4, 5]);
+tune("Joy to the World",12,1,["1:5:2 2:4:1.5 3:3:.5 4:2:3 5:1:1 6:3:2 7:2:2 8:1:3", "4:1:1 3:2:3 3:2:1 2:3:3 2:3:1 1:4:3", "1:5:1 1:5:1 2:4:1 3:3:1 4:2:1 4:3:1.5 5:2:.5 6:1:1", "6:3:1 6:3:1 6:3:1 6:3:1 6:3:.5 5:4:.5 4:5:3", "5:4:.5 6:3:.5 7:2:1 7:2:1 7:2:1 7:2:.5 6:3:.5 5:4:3", "6:3:.5 7:2:.5 8:1:1 1:5:2 3:3:1 4:2:1.5 5:1:.5 6:3:1 5:4:1 6:3:2 7:2:2 8:1:3"],[0, 1, 2, 2, 3, 4, 5]);
+tune("O Come All Ye Faithful",12,1,["8:3:1 8:3:2 11:1:1 8:3:1 7:4:2 11:1:2 6:3:1 7:2:1 6:3:1 5:4:1 6:3:2 7:2:2", "8:4:2 9:3:1 10:2:1 9:1:1 8:2:1 7:3:1 6:4:1 9:3:2 10:2:1.5 11:1:.5 11:1:4", "4:5:2 5:4:1 6:3:1 5:4:2 6:3:2 7:4:1 6:5:1 8:3:1 7:4:1 9:3:1.5 10:2:.5 11:1:1", "8:4:1 8:4:1 9:3:1 8:4:1 7:5:1 8:4:2 11:1:1", "6:3:1 6:3:1 7:2:1 6:3:1 5:4:1 6:3:2 7:2:1", "6:4:1 5:5:1 6:4:1 7:3:1 8:2:1 9:1:2 8:2:1 5:5:1 6:4:2 7:3:1.5 8:2:.5 8:2:3"],[0, 1, 2, 3, 4, 5]);
+tune("What Child Is This",15,4,["10:1:1 8:2:2 7:3:1 6:4:1.5 5#:5:.5 6:4:1 7:3:2 9:1:1 11:1:1.5 10:2:.5 9:3:1 8:4:2 10:2:1 10:2:1.5 11#:1:.5 10:2:1 9:4:2 11#:2:1 13:1:2", "10:1:1 8:2:2 7:3:1 6:4:1.5 5#:5:.5 6:4:1 7:3:2 9:1:1 11:1:1.5 10:2:.5 9:3:1 8:4:1.5 9:3:.5 10:2:1 11#:3:1.5 12#:2:.5 11#:3:1 10:4:3 10:4:3", "4:5:3 4:5:1.5 5#:4:.5 6:3:1 7:2:2 9:1:1 11:1:1.5 10:2:.5 9:3:1 8:4:2 10:2:1 10:2:1.5 11#:1:.5 10:2:1 9:4:2 11#:2:1 13:1:3", "4:5:3 4:5:1.5 5#:4:.5 6:3:1 7:2:2 9:1:1 11:1:1.5 10:2:.5 9:3:1 8:4:1.5 9:3:.5 10:2:1 11#:3:1.5 12#:2:.5 11#:3:1 10:4:3 10:4:3"],[0, 1, 2, 3]);
+tune("Auld Lang Syne (New Year)",12,1,["11:1:1 8:2:1.5 8:2:.5 8:2:1 6:4:1 7:3:1.5 8:2:.5 7:3:1 6:4:1 8:1:1.5 8:1:.5 6:2:1 4:4:1 3:5:3", "3:5:1 4:4:1.5 6:3:.5 6:3:1 8:1:1 7:2:1.5 8:1:.5 7:2:1 6:3:1 8:3:1.5 10:2:.5 10:2:1 11:1:1 8:3:3", "3:5:1 4:4:1.5 6:3:.5 6:3:1 8:1:1 7:2:1.5 8:1:.5 7:2:1 3:5:1 4:4:1.5 6:2:.5 6:2:1 4:4:1 3:5:3"],[0, 1, 2, 1]);
+tune("Amazing Grace",12,1,["11:1:1 8:2:2 6:4:.5 8:2:.5 6:4:2 7:3:1 8:2:2 10:1:1 11:1:2", "11:1:1 8:2:2 6:4:.5 8:2:.5 6:4:2 7:3:1 4:5:5", "6:4:1 4:5:2 6:4:.5 8:2:.5 6:4:2 7:3:1 8:2:2 10:1:1 11:1:2", "11:1:1 8:2:2 6:4:.5 8:2:.5 6:4:2 7:3:1 8:2:5"],[0, 1, 2, 3]);
+// Karaoke words: "-" joins to the next syllable, "~" holds the same one. The second part gives other words for a line that comes back in the whole song.
+const WORDS={"Happy Birthday": [["Hap- py birth- day to you","Hap- py birth- day to you","Hap- py birth- day dear na- me","Hap- py birth- day to you"],{}],"Jingle Bells": [["Jin- gle bells jin- gle bells jin- gle all the way","Oh what fun it is to ride in a one horse o- pen sleigh hey!","Oh what fun it is to ride in a one horse o- pen sleigh!"],{}],"Silent Night": [["Si- ~ lent night ho- ~ ly night","All is calm all is bright","Round yon Vir- gin Moth- er ~ and Child","Sleep in heav- en- ly peace ~","Sleep ~ in heav- en- ly peace"],{"3": "Ho- ly In- fant so ten- der and mild"}],"Twinkle Twinkle": [["Twin- kle twin- kle lit- tle star","How I won- der what you are","Up a- bove the world so high"],{"3": "Like a dia- mond in the sky"}],"Ode to Joy": [["Joy- ful joy- ful we a- dore thee God of glo- ry Lord of love","Hearts un- fold like flowers be- fore thee op'n- ing to the sun a- bove","Melt the clouds of sin and ~ sad- ness drive the ~ dark of doubt a- way"],{"3": "Giv- er of im- mor- tal glad- ness fill us with the light of day"}],"Qadishat Aloho": [["Qa- dee- shat a- lo- ho ~","qa- dee- shat ha- yel- to- no","qa- dee- shat lo mo- ~ yoo- ~ to ~","it- ra- ham a- lain ~"],{}],"Lbaitokh Aloho": [["Lbai- tokh a- lo- ho eh- let ~","waq- dom beem dee- lokh segh- det ~","mal- ko shma- yo- no ha- so lee khool","dah- ~ teet ~ ~ lokh","A- lo- ho nqa- bel qoor- bo- ~ nokh oo-","ne- tra- ham a- lain ~ bas- ~ loo- ~ ~ tokh"],{"4": "mal- ko shma- yo- no ha- so lan khool","5": "dah- tai- nan ~ ~ lokh"}],"Bnuhrokh (Light)": [["Hal- le- loo- ~ ya","Bnooh- rokh ho- zeh- nan nooh- ro yeh- shoo mleh nooh- ~ ro","an- har lan bnooh- rokh ga- yo","ooha- do lan bden- heh dsaf- ~ rokh"],{"2": "da- too nooh- ro sha- ree- ro dman- har ber- yo- ~ to"}]};
+Object.assign(WORDS,{"أيا ربُّ رُحماك": [["أيا ~ ربُّ ~ رُحماكَ ~ ~ واشفِقْ ~ علينا ~ ~ ~", "واقبَلْ ~ قرابينَنا ~ ~ ~ ~ يا رحيمْ ~", "وهذي ~ ~ الذبيحةَ ~ ~ ~ تعلو ~ الخطايا ~ ~ ~ ~ ~", "كما ~ قد رسمتَ ~ ~ ~ بفضلٍ ~ ~ ~ عميمْ ~"], {}], "وإن كان جسمُكِ": [["وإنْ ~ كانَ ~ جسمُكِ ~ ~ ~ ~", "بعيداً ~ ~ ~ ~ ~ ~ ~ ~ منّا ~ ~", "أيتها ~ ~ ~ البتولُ ~ ~ ~ ~", "أمُّنا ~ ~ ~ ~ ~ ~ ~ ~", "صلواتُكِ ~ ~ ~ ~ هيَ ~ ~"], {"5": "تصحبُنا ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~", "6": "وتكونُ ~ ~ ~ معنا ~ ~ ~ ~", "7": "وتحفظُنا ~ ~ ~ ~ ~ ~ ~ ~"}], "Abo Dqushto": [["A- bo dqoosh- to ho brokh deb- ~ ho ~ ~ dam- ra- eh ~ lokh", "lho- no qa- ~ bel dah- lo- fai ~ meet ~ ~ wet- ha- seh ~ beh"], {"2": "ho qoor- bo- no sab men ee- ~ dai ~ ~ we- tra- o ~ lee", "3": "oolo ted- khar ~ lee hto- hed se- ~ ret ~ ~ qdom ra- boo- ~ tokh"}]});
+Object.assign(WORDS,{"Frère Jacques": [["Frè- re Jac- ques", "dor- mez- vous?", "Son- nez les ma- ti- nes", "din dan don"], {}], "Mary Had a Little Lamb": [["Ma- ry had a lit- tle lamb", "lit- tle lamb lit- tle lamb", "Ma- ry had a lit- tle lamb its", "fleece was white as snow"], {}], "London Bridge": [["Lon- don Bridge is fall- ing down", "fall- ing down fall- ing down", "my fair la- dy"], {}], "We Wish You a Merry Christmas": [["We wish you a mer- ry Christ- mas", "we wish you a mer- ry Christ- mas", "we wish you a mer- ry Christ- mas", "and a hap- py New Year", "Good ti- dings we bring to you and your kin", "good ti- dings for Christ- mas and a hap- py New Year"], {}], "Joy to the World": [["Joy to the world the Lord is come", "let earth re- ceive her King", "Let ev- ~ 'ry ~ heart ~ ~", "and heav'n and na- ture ~ sing", "and ~ heav'n and na- ture ~ sing", "and ~ heav'n ~ and heav'n ~ and ~ na- ture sing"], {"3": "pre- pare ~ him ~ room ~ ~"}], "O Come All Ye Faithful": [["O come all ye faith- ful joy- ful and tri- um- phant", "O come ye O come ye to Beth- le- ~ hem", "Come and be- hold Him born the King of an- ~ gels", "O come let us a- dore Him", "O come let us a- dore Him", "O come let us a- dore Him Christ ~ the ~ Lord"], {}], "What Child Is This": [["What Child is this ~ who laid to rest ~ on Mar- y's lap ~ is sleep- ~ ing", "whom an- gels greet ~ with an- thems sweet ~ while shep- ~ herds watch ~ are keep- ing", "This this ~ is Christ the King ~ whom shep- herds guard ~ and an- gels sing", "haste haste ~ to bring Him laud ~ the Babe ~ the Son ~ of Mar- y"], {}], "Auld Lang Syne (New Year)": [["Should auld ac- quaint- ance be for- got and nev- er brought to mind", "should auld ac- quaint- ance be for- got and days of auld lang syne", "For auld ~ lang ~ syne my dear for auld ~ lang ~ syne"], {"3": "we'll tak a cup o' kind- ness yet for days of auld lang syne"}], "Amazing Grace": [["A- maz- ing ~ grace how sweet the sound", "that saved a ~ wretch like me", "I once was ~ lost but now am found", "was blind but ~ now I see"], {}]});
+const NOWORDS=['Für Elise','Five notes'];
+const dress=from=>S.forEach((g,gi)=>{if(gi<from)return;const w=WORDS[g.n];if(!w){if(g.n==='Mouranatah')g.steps=g.steps.map((t,i)=>[t[0],t[1].map((x,j)=>({...x,own:i<3?0:i<7?i-2:j<2?1:j<5?2:j<7?3:4}))]);else if(!NOWORDS.includes(g.n)){const z=g.steps.length-1;g.steps=g.steps.map((t,i)=>{let l=i+1;return[t[0],t[1].map(x=>{if(x.line)l=x.line;return{...x,own:l}})]});g.own=z}return}
+  const last=g.steps.length-1,add=(x,t,k)=>({...x,cue:cnt(x.b),ly:t,at:k});
+  const base=g.steps.slice(0,last).map((t,l)=>[t[0],t[1].map((x,k)=>add(x,w[0][l],k))]);
+  let pos=-1,k=0,l=0;const whole=g.steps[last][1].map(x=>{if(x.line){pos++;k=0;l=x.line-1}return add(x,w[1][pos]||w[0][l],k++)});
+  g.steps=[...base,[g.steps[last][0],whole]]});dress(0);
+const mineGet=()=>{const n=S[st.s].n;return n.startsWith('Mouranatah')?pr.words||'':(pr.mine||{})[n.replace(/ \(.*/,'')]||''};
+const syl=(t,at,dur)=>{if(/[\u0600-\u06ff]/.test(t))dur=0;const a=t.split(' ');let cur=at;while(cur>0&&a[cur]==='~')cur--;let end=cur+1;while(a[end]==='~')end++;
+  return a.map((q,i)=>q==='~'?'':`<span class="${i<cur?'was':i===cur?(dur&&at===cur?'is run':'is'):''}"${i===cur&&dur?` style="--d:${dur}ms"`:''}>${q.replace(/-$/,'')}</span>${q.endsWith('-')?'':' '}`).join('')};
+function lyrics(){
+  const a=list(),x=a[st.i],E=$('ly');const own=S[st.s].own||(S[st.s].n==='Mouranatah'?4:0);$('mine').hidden=!own;if(own&&$('own').dataset.s!==String(st.s)){$('own').dataset.s=st.s;$('own').value=mineGet();$('mine').querySelector('label').textContent='Words of '+S[st.s].n+': type or paste them, one row for each of the '+own+' lines'}E.hidden=!x.ly&&!x.own;
+  if(x.ly){let nx=a.slice(st.i+1).find((y,i)=>y.at===0);let dur=0;if(timer){let b=x.b;const t=x.ly.split(' ');for(let j=1;t[x.at+j]==='~';j++)b+=a[st.i+j].b;dur=b*beat()}
+    E.innerHTML='<p>'+syl(x.ly,x.at,dur)+'</p><p class="nx">'+(nx?syl(nx.ly,-1,0):'')+'</p>'}
+  else if(x.own){const w=mineGet().split('\n').map(q=>q.trim()).filter(Boolean),y=a.slice(st.i).find(q=>q.own!==x.own);E.innerHTML='<p><span class="is"></span></p><p class="nx"></p>';
+    E.querySelector('span').textContent=w[x.own-1]||'';E.querySelector('.nx').textContent=w.length?(y?w[y.own-1]||'':''):'Add the words below to see them here.'}
+}
+tune('Five notes',12,1,['8:1:1 7:2:1 6:3:1 5:4:1 4:5:1','4:5:1 5:4:1 6:3:1 7:2:1 8:1:1'],[0,1]);const WARM=S.length-1;
+// Traditional Maronite hymns. Notes from the Maronite Inter-Eparchial Music Commission books
+tune("صلاتكِ معنا",16,8,["14:1:1 12#:3:2 14:1:1 13:2:1 12#:3:1 11:4:1 12#:3:1 13:2:1 14:1:4", "12#:3:2 14:1:1 13:2:1 12#:3:1 11:4:1 12#:3:1 13:2:1 14:1:4", "10:4:2 10:4:2 11:3:1 12#:2:1 11:3:1 9:5:1 10:4:1 11:3:1 12#:2:1 13:1:1 14:1:4", "14:3:1 14:3:1 13:4:1 12#:5:1 13:4:1 14:3:.5 15#:2:.5 16:1:1 15#:2:1 14:3:4"],[0, 1, 2, 3]);
+tune("وا حبيبي",16,8,["12:3:1 13:2:1 14:1:2 12:3:2 10:5:1 10:5:1 11:4:1 12:3:1 13:2:2", "12:4:1 13:3:1 14:2:2 12:4:1 13:3:1 14:2:1 15#:1:1 14:2:4", "12:1:1 11:2:1 10:3:2 10:3:2 10#:4:1 10:3:1 10:3:2 11:2:2 10:3:1 11:2:1 12:1:2 10:4:2 11:3:1 12:2:1 13:1:4"],[0, 1, 0, 1, 2, 0, 1]);
+tune("أرسل الله",15,8,["14:1:1 11:4:1 12#:3:3 11:4:1 10:5:1 11:4:1 12#:3:.5 13:2:.5 14:1:1", "11:4:1 12#:3:1 11:4:1 12#:3:.5 13:2:.5 14:1:1 13:2:1 12#:3:4", "10:5:1 11:4:.5 12#:3:.5 13:2:3 14:1:1 12#:3:1 12#:3:1 12#:3:1 11:4:1 12#:3:1 13:2:1", "14:1:2 14:1:4 14:1:1 13:2:1 12#:3:4 10:5:1 11:4:.5 12#:3:.5 13:2:3 14:1:1 12#:3:2 12#:3:1 11:4:1 12#:3:1 13:2:1 14:1:4"],[0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 3]);
+tune("أيا ربُّ رُحماك",16,8,["13:2:.5 16:1:2 13:2:1.5 12#:3:.5 11:4:1.5 12#:3:.5 13:2:2 9:5:2 12#:2:1.5 10:4:.5 11:3:1.5 12#:2:.5 13:1:2", "12#:2:2 12#:2:1.5 12#:2:.5 11:3:2 11:3:1.5 10:4:.5 9:5:2 12#:2:1.5 11:3:.5 13:1:3", "13:2:.5 16:1:2 13:2:1.5 12#:3:.5 11:4:1.5 12#:3:.5 13:2:2 11:2:2 11:2:1.5 10:3:.5 9:4:1 10:3:1 8:5:1 9:4:1 9:4:3", "9:4:.5 8:5:2 10:3:1.5 8:5:.5 9:4:1.5 10:3:.5 11:2:1.5 9:4:.5 10:3:1.5 11:2:.5 12#:1:1.5 11:2:.5 13:1:4"],[0, 1, 2, 3, 3]);
+tune("وإن كان جسمُكِ",15,8,["13:1:1 9:5:2 10:4:1 10:4:1 10:4:1 11:3:1 12#:2:.5 13:1:.5 12#:2:1", "11:3:1.5 10:4:.5 11:3:1 10:4:1 10:4:.5 11:3:.5 10:4:.5 9:5:.5 10:4:1 11:3:1 12#:2:1 11:3:1", "10:4:1 9:5:1 10:4:1 10:4:1 10:4:1 11:3:1 12#:2:.5 13:1:.5 12#:2:1", "11:3:1.5 10:4:.5 11:3:1 10:4:1 12#:2:1 11:3:1 12#:2:1 13:1:1 13:1:4", "9:5:2 10:4:1 10:4:1 10:4:1 11:3:1 12#:2:.5 13:1:.5 12#:2:1"],[0, 1, 2, 3, 4, 1, 2, 3]);
+tune("قامت مريم",15,8,["12#:2:3 11:3:1 10:4:1 9:5:1 10:4:1 11:3:1 12#:2:1 11:3:1 12#:2:1 13:1:1", "13:2:1 13:2:1 14:1:1 13:2:1 12#:3:3 12#:3:1 13:2:2 12#:3:1 13:2:1 14:1:4", "14:1:2 14:1:1 13:2:1 12#:3:3 11:4:1 10:5:2 11:4:1 12#:3:1 13:2:2 10:5:1 11:4:.5 12#:3:.5 13:2:4", "13:2:2 14:1:1 13:2:1 12#:3:3 11:4:1 10:5:2 11:4:1 12#:3:1 13:2:2 10:5:1 11:4:.5 12#:3:.5 13:2:4", "10:5:1 10:5:1 10:5:1 11:4:1 12#:3:1 11:4:1 12#:3:1 13:2:1 13:2:2 14:1:1 13:2:1 12#:3:4", "12#:3:2 12#:3:1 11:4:1 10:5:1 11:4:1 12#:3:1 13:2:1 13:2:1 14:1:1 12#:3:2 12#:3:1 11:4:1 12#:3:1 13:2:1 14:1:4"],[0, 1, 0, 1, 2, 3, 4, 5]);
+tune("Abo Dqushto",15,8,["12:4:2 12:4:1 12:4:3 12:4:3 12:4:2 12:4:1 12:4:2 13:3:1 12:4:1 13:3:1 14:2:1 13:3:2 12:4:1 13:3:2 15:1:1 14:2:2", "14:2:2 13:3:1 12:4:2 11:5:1 12:4:3 12:4:2 12:4:1 12:4:2 13:3:1 12:4:1 13:3:1 14:2:1 13:3:2 12:4:1 13:3:2 14:2:1 15:1:2"],[0, 1, 0, 1]);
+Object.assign(WORDS,{"صلاتكِ معنا": [["صلاتُكِ ~ ~ ~ معنا ~ ~ ~ ~", "يا أطهَرَ ~ العبادْ ~ ~ ~ ~", "كوني ~ عَونَنا ~ ~ ~ ~ ~ ~ ~ ~", "حَسَبَ ~ المعتادْ ~ ~ ~ ~ ~ ~ ~"], {}], "أرسل الله": [["أرسلَ ~ ~ ~ اللهْ ~ ~ ~ ~", "ابنَهُ ~ ~ الوحيدْ ~ ~ ~ ~", "نورًا ~ ~ للأُمَمْ ~ ~ ~ ~ ~ ~ ~", "هَلِّلْ ~ هَلِّلْ ~ ~ هَلِّلونُه ~ ~ ~ ~ ~ ~ ~ ~ ~ ~"], {"3": "واحتجَبَ ~ ~ ~ ~ في حَشا ~ ~", "4": "مريَمَ ~ ~ البتولْ ~ ~ ~ ~", "5": "ومنها ~ ~ ~ تجسَّمْ ~ ~ ~ ~ ~ ~", "6": "أشرقَ ~ ~ ~ ~ نجمُهُ ~ ~ ~", "7": "في حدودِ ~ ~ فارسْ ~ ~ ~", "8": "كما ~ ~ قالَ ~ بَلعامْ ~ ~ ~ ~ ~", "9": "وأنارَ ~ ~ ~ ~ المجوسْ ~ ~ ~", "10": "فحمَلوا ~ ~ ~ ~ إليهِ ~ ~", "11": "هدايا ~ ~ ~ الإكرامْ ~ ~ ~ ~ ~ ~"}], "قامت مريم": [["قامتْ ~ ~ ~ مريمْ ~ ~ ~ ~ ~", "بنتُ ~ داودَ ~ ~ إزاءَ ~ العودْ ~ ~", "رمحُ ~ الحزنِ ~ ~ غائصْ ~ ~ في نفسِها ~ ~ ~", "ومن ألَمِهِ ~ ~ ~ غابتْ ~ ~ عن حسِّها ~ ~ ~", "ثمَّ ~ فاقتِ ~ ~ ~ ~ ~ الوالدةْ ~ ~ ~", "وصاحتْ ~ ~ آهْ ~ ~ ~ يا ~ ولداهْ ~ ~ ~ ~ ~"], {"2": "تندُبُ ~ ~ ~ ~ ابنَها ~ ~ ~ ~", "3": "المصلوبْ ~ ~ ~ ~ بأيدي ~ الجنودْ ~ ~"}]});
+tune('Mouranatah (easy)',22,13,['17:2:4 19:2:4','18:2:4 22:2:4 20:2:4','17:2:4 19:2:4','21:2:4 18:2:4 22:2:4 20:2:4 17:2:4'],[0,1,2,3]);const EASY=S.length-1;
+// The Godfather love theme: simplified chords only, no melody or words (both are under copyright)
+tune('The Godfather (easy)',22,13,['17:2:4 21:2:4 17:2:4','17:2:4 21:2:4','20:2:4 17:2:4','21:2:4 20:2:4 17:2:4','18:2:4 22:2:4','21:2:4 20:2:4'],[0,1,2,3,4,5,0,1,2,3]);const GOD=S.length-1;
+{const R=['Am Dm Am','Am Dm','E Am','Dm E Am','G C','Dm E'].map((x,l)=>x.split(' ').map((n,i)=>c(n,'Time: hold for 4 counts',i?0:l+1)));
+S.push({n:'The Godfather (chords)',lo:22,hi:13,end:'Count the white keys from the right end',steps:[...R.map((x,l)=>['Line '+(l+1),x]),['Whole song',[0,1,2,3,4,5,0,1,2,3].flatMap(l=>R[l])]]})}
+tune('First sounds',12,1,['4:3:3 4:3:3 4:3:3','8:1:3 8:1:3 8:1:3','6:3:3 6:3:3 6:3:3','8:1:3 4:3:3 8:1:3 4:3:3'],[0,1,2,3]);const FIRST=S.length-1;
+S[FIRST].steps=S[FIRST].steps.slice(0,4).map((x,i)=>[['Long G','Long C','Long E','C and G'][i],x[1].map((y,j)=>({...y,must:1,line:j?0:1}))]);
+tune('Hot Cross Buns',12,1,['6:3:1 7:2:1 8:1:2','8:1:.5 8:1:.5 8:1:.5 8:1:.5 7:2:.5 7:2:.5 7:2:.5 7:2:.5'],[0,0,1,0]);
+tune('When the Saints',12,1,['8:1:1 6:3:1 5:4:1 4:5:5','8:1:1 6:3:1 5:4:1 4:5:2 6:3:2 8:1:2 6:3:2 7:2:5','6:3:1 6:3:1 7:2:1 8:1:3 8:1:1 6:3:2 4:5:2 4:5:1 4:5:1 5:4:4','6:3:1 5:4:1 4:5:2 6:3:2 8:1:2 7:2:2 8:1:4'],[0,0,1,2,3]);
+Object.assign(WORDS,{'Hot Cross Buns':[['Hot cross buns','One a pen- ny two a pen- ny'],{}],'When the Saints':[['Oh when the saints','oh when the saints go march- ing in','Oh Lord I want to be in that num- ber','when the saints go march- ing in'],{'1':'go march- ing in'}]});
+NOWORDS.push('First sounds','Mouranatah');
+dress(20);
+// Every song is moved to the key that needs the lowest notes and the fewest black-key notes on trumpet. w is the written note.
+const TN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'],FT={54:'123',55:'13',56:'23',57:'12',58:'1',59:'2',60:'',61:'123',62:'13',63:'23',64:'12',65:'1',66:'2',67:'',68:'23',69:'12',70:'1',71:'2',72:'',73:'12',74:'1',75:'2',76:'',77:'1',78:'2',79:''};
+const lips=w=>w<62?'Lips: loose, slow air':w<66?'Lips: a little loose':w<69?'Lips: middle':w<73?'Lips: a little tighter, fast air':'Lips: tight, very fast air';
+S.forEach((g,gi)=>{const all=g.steps.at(-1)[1].concat(g.steps[0][1]),a=(gi===FIRST?g.steps.flatMap(t=>t[1]):all).map(x=>x.keys[0][0]);let best=1e9,d=-24;
+  for(let t=-40;t<=0;t++){const z=a.map(v=>v+t),lo=Math.min(...z),hi=Math.max(...z);if(lo<54||hi>79)continue;const c=z.filter(v=>[1,3,6,8,10].includes(v%12)).length/z.length*6+Math.max(0,hi-69)*1.6+Math.max(0,hi-74)*4+Math.max(0,60-lo)*2.2+(t%12?.8:0);if(c<best){best=c;d=t}}
+  const seen=new Map();g.steps=g.steps.map(t=>[t[0],t[1].map(x=>{const w=x.keys[0][0]+d,f=FT[w];return{...x,w,f,keys:[[w,0]],n:TN[w%12]+(w>71?'↑':w<60?'↓':''),t:f?(f.length>1?'Press '+[...f].join(' and ').replace(/^1 and 2 and 3$/,'1, 2 and 3'):'Press '+f):'No buttons'}})]);
+  const W=[...new Set(g.steps.flatMap(t=>t[1].map(x=>x.w)))].sort((a,b)=>a-b);g.lad=W;g.hi=W.at(-1);g.lo=W[0];g.end=''});
+const LEVELS=[[FIRST,WARM,FIRST+1,11,8,26],[5,10,FIRST+2,4,7,9,20,21,22],[2,12,13,18,15,23,24,25],[1,3,14,17,16,6]],lev=i=>LEVELS.findIndex(a=>a.includes(i))+1; // easiest first
+// Today's practice: four small tasks picked once a day from what is already learned and what comes next.
+const TASK=['Warm-up','Review','New line','Fun'],NEED=[3,3,4,1],MIN=[2,3,4,1];let td=-1;
+const date=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const streak=()=>{const h=new Set(pr.days||[]);let n=0,o=h.has(date())?0:1;while(h.has(date(o))){n++;o++}return n};
+function plan(){
+  const d=date();if(pr.day&&pr.day.d===d&&pr.day.t.every(([a,b])=>S[a]&&S[a].steps[b]))return pr.day;
+  const all=LEVELS.flat(),seed=+d.replace(/-/g,'')%9973,pick=a=>a[seed%a.length],lines=[],whole=[];let nu;
+  all.forEach(i=>S[i].steps.forEach((x,k)=>{const h=had3(i,k),last=k===S[i].steps.length-1;if(h)(last?whole:lines).push([i,k]);if(!nu&&h<3&&!last&&(k===0||pr.all||had3(i,k-1)>=3))nu=[i,k]}));
+  nu=nu||[FIRST+1,0];const rev=lines.filter(x=>x.join()!==nu.join());
+  pr.day={d,t:[[FIRST,0],rev.length?pick(rev):[FIRST+1,0],nu,whole.length?pick(whole):lines.length?pick(lines):[FIRST+1,0]],n:[0,0,0,0]};return pr.day}
+const left=()=>plan().n.findIndex((x,i)=>x<NEED[i]);
+function goTask(i){td=i;[st.s,st.p]=plan().t[i];st.i=0;const c=CATS.findIndex(q=>q[1].includes(st.s));if(c>=0&&!CATS[st.c]?.[1].includes(st.s))st.c=c}
+function today(){
+  const D=plan(),ok=D.n.filter((x,i)=>x>=NEED[i]).length,k=streak(),B=$('dayb');
+  B.innerHTML=`<span>Today's practice</span><small>${ok===4?'Done':ok+' of 4'}${k?', '+k+(k>1?' days in a row':' day'):''}</small>`;
+  $('day').innerHTML='<p>About 10 minutes. The page picks the songs for you.</p>'+D.t.map(([a,b],i)=>`<button data-t="${i}" class="${D.n[i]>=NEED[i]?'ok':''}"><b>${D.n[i]>=NEED[i]?'✓':i+1}</b><span>${TASK[i]}<small>${S[a].n+', '+S[a].steps[b][0]}</small></span><small>${Math.min(D.n[i],NEED[i])} of ${NEED[i]} times</small></button>`).join('')+(ok<4?`<button id="go">${ok||D.n.some(x=>x)?'Continue':'Start'}</button>`:'<p>All done for today. See you tomorrow!</p>')}
+// Counts one finished try. Returns a line of text when it belongs to today's practice.
+function count(){
+  const D=plan(),same=i=>D.t[i].join()===[st.s,st.p].join(),i=td>=0&&same(td)?td:D.t.findIndex((x,j)=>same(j)&&D.n[j]<NEED[j]);
+  if(i<0||D.n[i]>=NEED[i])return'';D.n[i]++;const d=date();pr.days=pr.days||[];if(!pr.days.includes(d))pr.days.push(d);
+  if(D.n[i]<NEED[i])return TASK[i]+': '+D.n[i]+' of '+NEED[i]+' times.';
+  const nx=left();if(nx<0){td=-1;return"Today's practice is done! "+(streak()>1?streak()+' days in a row.':'Come back tomorrow.')}
+  if(td>=0){goTask(nx);return TASK[i]+' done! Next: '+TASK[nx]+', '+S[st.s].n+', '+S[st.s].steps[st.p][0]+'.'}return TASK[i]+' done!'}
+const CATS=[['Start',[FIRST,WARM,FIRST+1,11,10,5,FIRST+2,4,12]],['Church',[8,26,7,9,20,21,22,18,15,23,24,25]],['Christmas',[2,13,22,15,3,14,16]],['Classics',[5,18,1,17,6]]];
+const SP=[['Slow',50],['Medium',75],['Normal',100]];
+let st={s:FIRST,p:0,i:0,v:0},timer=0,ac,mic=null;
+try{Object.assign(st,JSON.parse(localStorage.getItem('trumpet')||'{}'))}catch(e){}
+const fix=()=>{if(td>=0){const q=pr.day&&pr.day.t[td];if(!q||q[0]!==st.s||q[1]!==st.p)td=-1}if(!S[st.s])st.s=0;if(!S[st.s].steps[st.p])st.p=0;while(!isOpen(st.p)){st.p--;st.i=0}if(!S[st.s].steps[st.p][1][st.i])st.i=0;if(!SP[st.v])st.v=0};
+const list=()=>S[st.s].steps[st.p][1];
+// Progress: r counts resets, so an older saved copy can never bring back points that were reset.
+let pr={r:0,pts:0,all:false,stars:{}},save=null;
+try{Object.assign(pr,JSON.parse(localStorage.getItem('trumpet-progress')||'{}'))}catch(e){}
+const stars=p=>pr.stars[st.s+'-'+p]||0,isOpen=p=>p===0||pr.all||S[st.s].n==='Five notes'||stars(p-1)>=3;
+const keep=()=>{try{localStorage.setItem('trumpet-progress',JSON.stringify(pr))}catch(e){}if(save)save()};
+const merge=d=>{if(!d||(d.r||0)<pr.r)return;if(d.r>pr.r)pr={r:d.r,pts:0,all:false,stars:{},words:pr.words||'',mine:pr.mine||{},day:pr.day,days:pr.days};
+  pr.pts=Math.max(pr.pts,+d.pts||0);pr.all=pr.all||!!d.all;pr.days=[...new Set([...(pr.days||[]),...(d.days||[])])].sort().slice(-400);if(d.day&&(!pr.day||d.day.d>pr.day.d))pr.day=JSON.parse(JSON.stringify(d.day));else if(d.day&&d.day.d===pr.day.d&&d.day.t.join()===pr.day.t.join())pr.day.n=pr.day.n.map((x,i)=>Math.max(x,+d.day.n[i]||0));if(typeof d.words==='string'&&!pr.words){pr.words=d.words;delete $('own').dataset.s}for(const k in d.mine||{})if(!(pr.mine||{})[k]){(pr.mine=pr.mine||{})[k]=String(d.mine[k]);delete $('own').dataset.s}for(const k in d.stars||{})pr.stars[k]=Math.max(pr.stars[k]||0,+d.stars[k]||0)};
+const real=()=>list().slice(0,-1).reduce((a,x)=>a+x.b*.6,0),goalAt=k=>real()*[2,4/3,1][k-1]*1.45+.6,SPD=['Slow','Medium','Normal'];
+const had3=(a,b)=>pr.stars[a+'-'+b]||0;
+const step=ok=>{if(st.i<list().length-1){st.i++;return 0}st.i=0;if(ok&&st.p<S[st.s].steps.length-1){st.p++;return 1}return 2};
+const beat=()=>60000/SP[st.v][1];
+let TR=-2;try{if(localStorage.getItem('trumpet-key')==='0')TR=0}catch(e){}
+function tone(n,d){
+  if(mic)return;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
+  const t=ac.currentTime+.01,f=440*2**((n+TR-69)/12),o=ac.createOscillator(),q=ac.createBiquadFilter(),g=ac.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(f*.985,t);o.frequency.linearRampToValueAtTime(f,t+.05);q.type='lowpass';q.Q.value=.8;q.frequency.setValueAtTime(f*1.5,t);q.frequency.linearRampToValueAtTime(f*5,t+.07);q.frequency.linearRampToValueAtTime(f*3.4,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.17,t+.04);g.gain.setValueAtTime(.15,t+Math.max(.05,d-.07));g.gain.linearRampToValueAtTime(0,t+d);o.connect(q).connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}
+}
+const sound=()=>{const x=list()[st.i];x.keys.forEach(k=>tone(k[0],timer?x.b*beat()/1000*.9:Math.min(2.4,Math.max(.7,x.b*beat()/1000))))};
+const btn=(el,a,cur,fn)=>{el.innerHTML=a.map((x,i)=>`<button aria-pressed="${i===cur}">${x}</button>`).join('');[...el.children].forEach((b,i)=>b.onclick=()=>fn(i))};
+// A note of 2 counts or more stays on screen after it is pressed, and its yellow drains away while it should be held.
+let hold=null;
+function holdOn(i,ms){clearInterval(hold&&hold.id);hold={i,ms,at:performance.now(),b:list()[i].b,must:list()[i].must,w:list()[i].w};hold.id=setInterval(drain,40)}
+function holdOff(){if(hold){clearInterval(hold.id);hold=null}}
+function drain(){if(!hold)return;const q=Math.max(0,1-(performance.now()-hold.at)/hold.ms);$('kb').style.setProperty('--l',(q*100).toFixed(1)+'%');
+  const c=$('say').lastChild,t='Keep blowing: '+Math.max(1,Math.ceil(q*hold.b));if(c&&c.textContent!==t)c.textContent=t;
+  if(!q&&!timer){holdOff();if(!flush()){draw();tell('Now play '+list()[st.i].n)}}}
+function flush(){if(!mic||mic.pend==null)return false;const z=mic.pend;mic.pend=null;holdOff();finish(z);return true}
+const lad=w=>{const s=S[st.s],r=Math.max(7,s.hi-s.lo);return 84-(w-s.lo)/r*68};
+function draw(){if(!hold)return paint();const q=st.i;st.i=hold.i;try{paint()}finally{st.i=q}drain()}
+function paint(){
+  fix();const s=S[st.s],x=list()[st.i],on=new Map(x.keys),y=list()[st.i+1],nxt=x.keys.length===1&&y&&!on.has(y.keys[0][0])?y.keys[0][0]:0;
+  if(!CATS[st.c])st.c=Math.max(0,CATS.findIndex(q=>q[1].includes(st.s)));const O=CATS[st.c][1];
+  btn($('cats'),CATS.map(q=>q[0]),st.c,i=>{stop();st.c=i;if(!CATS[i][1].includes(st.s)){st.s=CATS[i][1][0];st.p=st.i=0}$('songs').scrollLeft=0;draw()});
+  btn($('songs'),O.map(i=>S[i].n+'<small>Level '+lev(i)+'</small>'),O.indexOf(st.s),i=>{stop();st.s=O[i];st.p=st.i=0;draw()});
+  btn($('steps'),s.steps.map((a,i)=>a[0]+'<small>'+(isOpen(i)?'★'.repeat(stars(i))+'☆'.repeat(3-stars(i)):'Locked')+'</small>'),st.p,i=>{
+    if(!isOpen(i)){tell('Locked. Get 3 stars on '+s.steps[i-1][0]+' first.');$('heard').scrollIntoView({block:'nearest'});return}stop();st.p=i;st.i=0;draw()});
+  btn($('key'),['B♭','C'],TR?0:1,i=>{TR=i?0:-2;try{localStorage.setItem('trumpet-key',TR)}catch(e){}draw()});
+  btn($('speeds'),SP.map(a=>a[0]),st.v,i=>{st.v=i;draw()});
+  $('name').textContent=x.n;$('say').innerHTML=`<b>${x.t}</b><span class="fg">${lips(x.w)}</span><span>${x.cue}</span>`;$('end').textContent=s.end;
+  [...$('steps').children].forEach((b,i)=>b.setAttribute('aria-disabled',!isOpen(i)));$('pts').textContent=pr.pts+' points';$('open').hidden=pr.all;
+  const h=stars(st.p);$('goal').textContent=h>=3?'3 stars done. Play it again for more points.':'Next star ('+SPD[h]+'): play it in '+goalAt(h+1).toFixed(1)+' seconds or less.';
+  $('bar').firstChild.textContent=s.n+', '+s.steps[st.p][0]+(td>=0&&pr.day?' ('+(Math.min(pr.day.n[td]+1,NEED[td]))+' of '+NEED[td]+')':'');today();
+  const nx=y&&y.w!==x.w?y:0,F=['Pointer','Middle','Ring'];
+  $('kb').innerHTML=`<div id="lad"><span style="top:5px">Tighter lips</span><span style="bottom:5px">Looser lips</span><i id="ear" hidden></i>${s.lad.map(w=>`<button class="${w===x.w?'on':w===nx.w?'nx':''}" data-m="${w}" style="top:${lad(w)}%" aria-label="${TN[w%12]}${w>71?' high':''}">${TN[w%12]}${w>71?'↑':w<60?'↓':''}</button>`).join('')}</div>
+<div id="val">${F.map((f,i)=>`<div class="v${x.f.includes(i+1)?' dn':''}${nx&&nx.f.includes(i+1)&&!x.f.includes(i+1)?' nx':''}"><span class="cap">${i+1}</span><span class="rod"></span><span class="tube"></span><small>${f}</small></div>`).join('')}</div>
+<div id="air"><i></i><b>${hold?'Keep blowing':x.b>=2?'Long note: blow and hold':'Blow'}</b></div>`;if(!hold)$('kb').style.setProperty('--l','100%');
+  $('seq').innerHTML=list().map((a,i)=>(a.line?`<i>Line ${a.line}</i>`:'')+`<button data-i="${i}" aria-current="${i===st.i}">${a.n}</button>`).join('');
+  const A=list(),same=(a,b)=>a&&b&&a.keys.map(k=>k[0]).join()===b.keys.map(k=>k[0]).join();
+  let a0=st.i,a1=st.i;while(same(A[a0-1],x))a0--;while(same(A[a1+1],x))a1++;const tot=a1-a0+1,no=st.i-a0+(hold&&!timer?1:0);
+  $('rep').innerHTML=tot>1?`Play ${x.n} ${tot} times <span aria-label="${no} done">${Array.from({length:tot},(_,i)=>`<i class="${i<no?'d':''}"></i>`).join('')}</span>`:'';
+  lyrics();
+  $('play').textContent=timer?'Stop':'Play for me';
+  try{localStorage.setItem('trumpet',JSON.stringify(st))}catch(e){}
+}
+function stop(){flush();holdOff();clearTimeout(timer);timer=0;if(mic){mic.last='';mic.hits=0;mic.t0=0;mic.wait=false;mic.fresh=false}}
+function run(){holdOff();if(list()[st.i].b>=2)holdOn(st.i,list()[st.i].b*beat());timer=setTimeout(()=>{st.i=(st.i+1)%list().length;run();draw();sound()},list()[st.i].b*beat())}
+const move=d=>{stop();if(d>0){if(st.i===list().length-1&&td>=0){st.i=0;const m=count();keep();draw();tell(m);return}step(isOpen(st.p+1))}else st.i=Math.max(0,st.i-1);draw();sound()};
+$('back').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('play').onclick=()=>{endMic();if(timer){stop();draw()}else{st.i=0;run();draw();sound()}};
+$('seq').onclick=e=>{const b=e.target.closest('button');if(b){stop();st.i=+b.dataset.i;draw();sound()}};
+$('kb').onclick=e=>{const b=e.target.closest('button');if(b)tone(+b.dataset.m,1.2)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mic)endMic('Listening stopped because you left the page. Tap Listen to me to go on.');if(timer){stop();draw()}}});
+
+// Listening: one note is found by its pitch, a chord by checking that each of its notes is in the sound.
+const NM=TN;
+const tell=t=>{$('heard').hidden=!t;$('heard').textContent=t||''};
+function endMic(t){
+  flush();holdOff();
+  if(mic){clearInterval(mic.id);mic.stream.getTracks().forEach(x=>x.onended=null);mic.stream.getTracks().forEach(x=>x.stop());mic.ctx.close().catch(()=>{});mic=null}session('playback');
+  document.body.classList.remove('play');$('lvl').hidden=true;$('listen').textContent='Listen to me';$('listen').setAttribute('aria-pressed','false');tell(t)}
+function pitch(b,sr){
+  const W=1024,M=Math.min(b.length-W-1,Math.ceil(sr/120)),d=new Float32Array(M+1);let sum=0;
+  for(let t=1;t<=M;t++){let e=0;for(let i=0;i<W;i++){const q=b[i]-b[i+t];e+=q*q}sum+=e;d[t]=sum?e*t/sum:1}
+  for(let t=Math.floor(sr/2200);t<M;t++)if(d[t]<.18){while(t+1<M&&d[t+1]<d[t])t++;
+    const a=d[t-1],c=d[t+1],k=a+c-2*d[t],x=t+(k?(a-c)/(2*k):0),n=69+12*Math.log2(sr/x/440);
+    return n}
+  return -1}
+function hear(){
+  const o=mic,x=list()[st.i],want=x.keys.map(k=>k[0]%12);
+  o.an.getFloatTimeDomainData(o.t);
+  const b=o.t.subarray(o.t.length-4096);let e=0;for(let i=2048;i<4096;i++)e+=b[i]*b[i];e=Math.sqrt(e/2048);
+  $('lvl').querySelector('i').style.transform='scaleX('+Math.min(1,Math.sqrt(e)*3).toFixed(2)+')';
+  if(o.ctx.state!=='running')o.ctx.resume().catch(()=>{});
+  if(e>1e-6){o.alive=Date.now();if(e>.004)tries=0}else if(Date.now()-o.alive>1500){revive();return}
+  if(e>.003)o.quiet=Date.now();else if(Date.now()-o.quiet>8000){o.quiet=Date.now();tell('I hear almost nothing. Play near the phone.')}
+  if(hold&&hold.must){const p=e>.003?pitch(b.subarray(2560),o.ctx.sampleRate)-TR:-1;ear(p);
+    if(p>0&&Math.abs(p-hold.w)<.7)o.bad=0;else if((o.bad=(o.bad||0)+1)>20){hold.at=performance.now();if(o.bad===21)tell('It stopped. Play '+TN[hold.w%12]+' again and keep it going until the yellow is gone.')}return}
+  let q=0;for(let i=3328;i<4096;i++)q+=b[i]*b[i];q=Math.sqrt(q/768);const now=performance.now();
+  // After a finished line, wait for the last note to fade (or a clear new press) before the next try can start.
+  if(o.wait){o.peak=Math.max(o.peak*.995,q);o.dip=Math.min(o.dip,q);
+    const press=now-o.at>450&&q>o.dip*1.8&&q>.002;
+    if(o.pend!=null&&(press||q<.001||q<o.peak*.08)){flush();if(press){o.wait=false;o.fresh=true;o.low=q;o.last='';o.hits=0}return}
+    if(o.pend==null&&(q<o.peak*.3||q<.001||press)){o.wait=false;o.fresh=q>o.dip*1.8;o.low=q;o.last='';o.hits=0}
+    else{if(now-o.at<160)o.dip=q;return}}
+  if(now-o.at<o.gap)o.low=q;else{o.low=Math.min(o.low,q);if(q>o.low*1.4&&q>.0012)o.fresh=true}
+  if(e<.003){o.hits=0;o.yh=0;ear(-1);return}
+  let ok,got;
+  // A trumpet note holds one steady pitch at the exact height we want. A voice slides about.
+  let p=pitch(b.subarray(2560),o.ctx.sampleRate);if(p>=0)p-=TR;const m=p<0?-1:Math.round(p),still=p>=0&&Math.abs(p-o.pp)<.2&&m===o.pm;
+  o.still=still?o.still+1:0;o.pp=p;o.pm=m;ok=m===x.w;got=m>0&&o.still>7?m:0;ear(p);
+  const need=ok&&o.still>=6?0:1e9;
+  // Repeated notes can blur into one: if the note after them is already sounding, count up to 2 missed ones.
+  let nj=st.i+1;while(list()[nj]&&list()[nj].w===x.w)nj++;
+  const nx=list()[nj],jump=!ok&&want.length===1&&want.join()===o.last&&nx&&nj-st.i<=2&&got===nx.w;
+  if(jump||(ok&&(o.fresh||(st.i>0&&want.join()!==o.last)))){
+    if(++o.hits>=need){
+      if(st.i===0)o.t0=now;if(jump)st.i=nj;
+      o.gap=Math.max(80,Math.min(400,list()[st.i].b*250));
+      o.last=list()[st.i].keys.map(k=>k[0]%12).join();o.hits=0;o.low=q;o.at=now;o.fresh=false;
+      const n=list()[st.i],sec=o.t0?(now-o.t0)/1000:0;holdOff();if(n.b>=2)holdOn(st.i,n.b*600*[2,4/3,1][Math.min(2,stars(st.p))]);
+      if(st.i<list().length-1){st.i++;draw();tell(n.b>=2?'Yes! Hold '+n.n+', then play '+list()[st.i].n:'Yes! Now play '+list()[st.i].n)}
+      else{o.wait=true;o.peak=q;o.dip=q;if(n.b>=2){o.pend=sec;draw();tell('Yes! Last one, keep holding '+n.n)}else finish(sec)}if(!st.i)o.t0=0}}
+  else{o.hits=0;const old=st.i?list()[st.i-1].w:0;if(!ok&&got&&got!==old&&now-o.at>500&&Date.now()-o.said>900){o.said=Date.now();const up=got>x.w,far=FT[got]===x.f;
+    tell(far?(up?'Right buttons, but too high. Relax your lips a little.':'Right buttons, but too low. Tighten your lips a little and blow faster.'):'I hear '+(TN[got%12])+', '+(up?'too high':'too low')+'. '+x.t+' for '+x.n+'.')}}
+}
+const ear=p=>{const E=$('ear');if(!E)return;E.hidden=!(p>0);if(p>0)E.style.top=Math.max(3,Math.min(97,lad(p)))+'%'};
+let rt=0;
+function finish(sec){
+  if(!sec){st.i=0;draw();tell('Finished. To earn points, start from the first note.');return}
+  const k=st.s+'-'+st.p,had=stars(st.p),name=S[st.s].steps[st.p][0],lim=goalAt(Math.min(3,had+1));let q=0;while(q<3&&sec<=goalAt(q+1))q++;
+  const now=Math.max(had,q),won=now===3&&had<3,inDay=td>=0;pr.pts+=10+10*q+(won?50:0);pr.stars[k]=now;
+  let t='+'+(10+10*q+(won?50:0))+' points. ',more=count();
+  if(inDay)st.i=0;
+  else if(won){const e=step(true);t+=e===1?S[st.s].steps[st.p][0]+' is open!':'You finished '+S[st.s].n+'!'}else st.i=0;
+  if(now<3)t+='Your time: '+sec.toFixed(1)+' s. '+(q>had?SPD[q-1]+' star! ':'')+'Next star: '+goalNext(k,now).toFixed(1)+' s or less.';
+  if(more)t+=' '+more;
+  keep();draw();tell(t+' Play '+list()[0].n+'.');
+  const R=$('res');R.querySelector('b').textContent='★'.repeat(now)+'☆'.repeat(3-now);R.querySelector('span').textContent=t;R.hidden=false;clearTimeout(rt);rt=setTimeout(()=>{R.hidden=true},5000)}
+const goalNext=(k,h)=>{const [a,b]=k.split('-').map(Number);return S[a].steps[b][1].slice(0,-1).reduce((z,x)=>z+x.b*.6,0)*[2,4/3,1][h]*1.45+.6};
+$('dayb').onclick=()=>{const d=$('day');d.hidden=!d.hidden;$('dayb').setAttribute('aria-expanded',!d.hidden)};
+$('day').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();goTask(b.id==='go'?left():+b.dataset.t);$('day').hidden=true;$('dayb').setAttribute('aria-expanded',false);keep();draw();tell(TASK[td]+': play it '+NEED[td]+(NEED[td]>1?' times':' time')+'. Tap Listen to me to start.');$('listen').scrollIntoView({block:'center'})};
+$('again').onclick=()=>{stop();st.i=0;draw();tell('Ready. Play '+list()[0].n+'.')};
+$('open').onclick=()=>{pr.all=true;keep();draw()};
+let wt=0;$('own').oninput=()=>{const v=$('own').value.slice(0,2000),n=S[st.s].n;if(n.startsWith('Mouranatah'))pr.words=v;else(pr.mine=pr.mine||{})[n.replace(/ \(.*/,'')]=v;try{localStorage.setItem('trumpet-progress',JSON.stringify(pr))}catch(e){}lyrics();clearTimeout(wt);wt=setTimeout(keep,900)};
+let sure=0;$('reset').onclick=()=>{const b=$('reset');if(!sure){sure=setTimeout(()=>{sure=0;b.textContent='Reset my points'},4000);b.textContent='Tap again to erase everything';return}
+  clearTimeout(sure);sure=0;b.textContent='Reset my points';stop();pr={r:pr.r+1,pts:0,all:false,stars:{},words:pr.words||'',mine:pr.mine||{},day:pr.day,days:pr.days};st.p=st.i=0;keep();draw()};
+
+// Safari can hand back a dead microphone, for example after the page has played sound. session() tells it what we are doing.
+const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
+async function openMic(){
+  session('play-and-record');if(ac){const x=ac;ac=null;x.close().catch(()=>{})}
+  const ctx=new(window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{});let stream;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    await Promise.race([ctx.resume(),new Promise(z=>setTimeout(z,800))]);
+    const an=ctx.createAnalyser();an.fftSize=16384;an.smoothingTimeConstant=0;
+    const src=ctx.createMediaStreamSource(stream),mute=ctx.createGain();mute.gain.value=0;src.connect(an);an.connect(mute);mute.connect(ctx.destination);
+    stream.getTracks().forEach(x=>x.onended=()=>{if(mic&&mic.stream===stream)revive()});
+    return{ctx,stream,an,src,mute}
+  }catch(e){if(stream)stream.getTracks().forEach(x=>x.stop());ctx.close();throw e}
+}
+let tries=0,busyMic=false;
+const DEAD='The phone stopped the microphone. Tap Listen to me to start it again.';
+async function revive(){
+  const o=mic;if(!o||busyMic)return;
+  flush();holdOff();
+  if(++tries>3){tries=0;endMic(DEAD);return}
+  busyMic=true;clearInterval(o.id);o.stream.getTracks().forEach(x=>{x.onended=null;x.stop()});o.ctx.close().catch(()=>{});tell('Restarting the microphone…');
+  try{const n=await openMic();if(mic!==o){n.stream.getTracks().forEach(x=>x.stop());n.ctx.close();return}
+    Object.assign(o,n,{hits:0,low:1,at:0,gap:80,wait:false,last:'',fresh:false,t0:0,alive:Date.now(),quiet:Date.now()});st.i=0;draw();o.id=setInterval(hear,15);tell('Microphone restarted. Start the line again from '+list()[0].n+'.')}
+  catch(e){if(mic===o)endMic(DEAD)}finally{busyMic=false}
+}
+$('listen').onclick=async()=>{
+  if(mic){endMic();return}
+  if(busyMic)return;busyMic=true;stop();draw();tell('Asking to use the microphone…');
+  try{
+    const n=await openMic();tries=0;
+    mic={...n,quiet:Date.now(),alive:Date.now(),t:new Float32Array(16384),f:new Float32Array(8192),hits:0,last:'',low:1,at:0,gap:80,wait:false,peak:0,dip:0,t0:0,fresh:false,said:0,pp:-1,still:0,yh:0,nh:0,lp:0,lv:0};
+    document.body.classList.add('play');scrollTo(0,0);$('lvl').hidden=false;mic.id=setInterval(hear,15);$('listen').textContent='Stop listening';$('listen').setAttribute('aria-pressed','true');
+    tell('Listening. Play '+list()[st.i].n);
+  }catch(e){endMic(e&&e.name==='NotFoundError'?'No microphone was found.':'The microphone is not available here. Open this page in Safari or Chrome, not inside another app. If you are in Safari already, reload the page, tap Listen to me and choose Allow.')}
+  finally{busyMic=false}
+};
+draw();
+}
+</script></body></html>
