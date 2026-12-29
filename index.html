@@ -61,6 +61,7 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 .v small{margin-top:6px;font-size:14px;color:#c9d3e6}.v.dn .cap{top:48px;background:var(--gold);color:#221a08;box-shadow:0 0 0 4px #fff}.v.dn .rod{top:90px;height:20px}.v.nx .cap{box-shadow:0 0 0 4px var(--gold)}.v.dn small{color:var(--gold);font-weight:700}
 #air{grid-column:1/-1;position:relative;height:38px;border-radius:19px;background:#16233b;overflow:hidden;display:grid;place-items:center;font-weight:700;color:#fff}#air i{position:absolute;inset:0 auto 0 0;width:var(--l,100%);background:var(--gold)}#air b{position:relative;padding:0 12px;border-radius:12px;background:#0b1322cc;font-size:15px;line-height:24px}
 @media (max-height:700px){.play #lad,.play #val{height:190px}.play .v .tube{height:84px}.play .v.dn .cap{top:36px}}
+#cal{width:100%;background:none;box-shadow:inset 0 0 0 2px #ffffff55}.play #cal{display:none}
 .end{margin:0;padding:8px 6px 12px;font-size:14px;color:#c9d3e6;text-align:right}
 </style>
 <section class="case" aria-label="Trumpet">
@@ -85,7 +86,8 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 <div class="go"><button id="back">Back</button><button id="play">Play for me</button><button id="next">Next</button></div>
 <p id="heard" role="status" hidden></p>
 <button id="listen" aria-pressed="false">Listen to me</button>
-<div id="lvl" hidden><span>Microphone</span><div><i></i></div></div>
+<button id="cal">Tune my trumpet</button>
+<div id="lvl" hidden><span style="min-width:6.4em">Microphone</span><div><i></i></div></div>
 <p id="goal"></p>
 <div class="row" id="speeds"></div>
 <div id="seq"></div>
@@ -101,6 +103,7 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 <li><b>Today's practice:</b> four small tasks, about 10 minutes. Rest your lips for a minute between tasks, and stop if they hurt.</li>
 <li><b>No trumpet yet?</b> Press <b>Next</b> or <b>Play for me</b> to see the buttons and hear each song.</li>
 <li><b>With your piano:</b> most trumpets are in B♭, so a trumpet C sounds like B♭ on the piano. The notes here are written for trumpet. A few songs have a different key from the piano page, to suit beginners.</li>
+<li><b>Tune my trumpet:</b> when you can play C, D, E, F and G, do this once. The page learns how your trumpet sounds and follows you better. Until then, the page works without it.</li>
 <li><b>Talking:</b> the page ignores most voices, but singing a steady note can still count. Your sound stays on your phone and is not recorded.</li>
 <li>Trumpet is loud. At home, a practice mute helps, and the page can still hear you if the phone is close.</li>
 <li><b>Hymns:</b> notes follow the <a href="https://www.sjmaronite.org/files/liturgy/Music_Book.pdf">Maronite Music Book</a> (2012) and <a href="https://irp.cdn-website.com/7490b026/files/uploaded/Liturgical+RItes+2016+2020+2025.pdf">Liturgical Music for the Maronite Church</a>, moved to a key that suits the trumpet. The speed is a suggestion.</li>
@@ -188,6 +191,7 @@ tune('Hot Cross Buns',12,1,['6:3:1 7:2:1 8:1:2','8:1:.5 8:1:.5 8:1:.5 8:1:.5 7:2
 tune('When the Saints',12,1,['8:1:1 6:3:1 5:4:1 4:5:5','8:1:1 6:3:1 5:4:1 4:5:2 6:3:2 8:1:2 6:3:2 7:2:5','6:3:1 6:3:1 7:2:1 8:1:3 8:1:1 6:3:2 4:5:2 4:5:1 4:5:1 5:4:4','6:3:1 5:4:1 4:5:2 6:3:2 8:1:2 7:2:2 8:1:4'],[0,0,1,2,3]);
 Object.assign(WORDS,{'Hot Cross Buns':[['Hot cross buns','One a pen- ny two a pen- ny'],{}],'When the Saints':[['Oh when the saints','oh when the saints go march- ing in','Oh Lord I want to be in that num- ber','when the saints go march- ing in'],{'1':'go march- ing in'}]});
 NOWORDS.push('First sounds','Mouranatah');
+tune('Tune my trumpet',12,1,['8:1:1 7:2:1 6:3:1 5:4:1 4:5:1'],[0]);const TUNE=S.length-1;NOWORDS.push('Tune my trumpet');
 dress(20);
 // Every song is moved to the key that needs the lowest notes and the fewest black-key notes on trumpet. w is the written note.
 const TN=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'],FT={54:'123',55:'13',56:'23',57:'12',58:'1',59:'2',60:'',61:'123',62:'13',63:'23',64:'12',65:'1',66:'2',67:'',68:'23',69:'12',70:'1',71:'2',72:'',73:'12',74:'1',75:'2',76:'',77:'1',78:'2',79:''};
@@ -224,7 +228,7 @@ const CATS=[['Start',[FIRST,WARM,FIRST+1,11,10,5,FIRST+2,4,12]],['Church',[8,26,
 const SP=[['Slow',50],['Medium',75],['Normal',100]];
 let st={s:FIRST,p:0,i:0,v:0},timer=0,ac,mic=null;
 try{Object.assign(st,JSON.parse(localStorage.getItem('trumpet')||'{}'))}catch(e){}
-const fix=()=>{if(td>=0){const q=pr.day&&pr.day.t[td];if(!q||q[0]!==st.s||q[1]!==st.p)td=-1}if(!S[st.s])st.s=0;if(!S[st.s].steps[st.p])st.p=0;while(!isOpen(st.p)){st.p--;st.i=0}if(!S[st.s].steps[st.p][1][st.i])st.i=0;if(!SP[st.v])st.v=0};
+const fix=()=>{if(td>=0){const q=pr.day&&pr.day.t[td];if(!q||q[0]!==st.s||q[1]!==st.p)td=-1}if(!S[st.s]||st.s===TUNE&&!cal)st.s=FIRST;if(!S[st.s].steps[st.p])st.p=0;while(!isOpen(st.p)){st.p--;st.i=0}if(!S[st.s].steps[st.p][1][st.i])st.i=0;if(!SP[st.v])st.v=0};
 const list=()=>S[st.s].steps[st.p][1];
 // Progress: r counts resets, so an older saved copy can never bring back points that were reset.
 let pr={r:0,pts:0,all:false,stars:{}},save=null;
@@ -237,7 +241,7 @@ const real=()=>list().slice(0,-1).reduce((a,x)=>a+x.b*.6,0),goalAt=k=>real()*[2,
 const had3=(a,b)=>pr.stars[a+'-'+b]||0;
 const step=ok=>{if(st.i<list().length-1){st.i++;return 0}st.i=0;if(ok&&st.p<S[st.s].steps.length-1){st.p++;return 1}return 2};
 const beat=()=>60000/SP[st.v][1];
-let TR=-2;try{if(localStorage.getItem('trumpet-key')==='0')TR=0}catch(e){}
+let TR=-2;try{const v=parseFloat(localStorage.getItem('trumpet-key'));if(Math.abs(v)<40)TR=v}catch(e){}
 function tone(n,d){
   if(mic)return;
   try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
@@ -249,6 +253,21 @@ const sound=()=>{const x=list()[st.i];x.keys.forEach(k=>tone(k[0],timer?x.b*beat
 const btn=(el,a,cur,fn)=>{el.innerHTML=a.map((x,i)=>`<button aria-pressed="${i===cur}">${x}</button>`).join('');[...el.children].forEach((b,i)=>b.onclick=()=>fn(i))};
 // A note of 2 counts or more stays on screen after it is pressed, and its yellow drains away while it should be held.
 let hold=null;
+// Tuning: the person plays C D E F G once. TR is how far their trumpet sounds from the written notes (B♭ or C trumpet, and tuning).
+let cal=null;
+const UP=[60,62,64,65,67];
+function calNote(o,b,e){
+  const p=e>.003?pitch(b.subarray(2560),o.ctx.sampleRate):-1,still=p>=0&&Math.abs(p-o.pp)<.2;o.still=still?o.still+1:0;o.pp=p;
+  const c=cal.r,i=c.length,last=c[i-1];if(o.still<(i?12:18)||p<45||p>90)return;
+  if(i&&Math.abs(p-last)<.6)return;
+  if(i&&Math.abs(p-last-(UP[i]-UP[i-1]))>.6){if(o.still===24){if(++cal.bad>3||Math.abs(p-c[0])<.5){cal.r=[p];cal.bad=0;st.i=1;draw();tell('Starting again. Good C. Now play D.')}else tell('That was not '+list()[i].n+'. '+list()[i].t+', and use your lips to go just one step higher.')}return}
+  c.push(p);cal.lv=Math.max(cal.lv,e);cal.bad=0;
+  if(c.length<5){st.i=c.length;draw();tell('Good. Now play '+list()[st.i].n+'.');return}
+  const d=c.map((v,j)=>v-UP[j]).sort((a,b)=>a-b),m=d[2];TR=m;try{localStorage.setItem('trumpet-key',m)}catch(z){}
+  const k=Math.round(m),t=m-Math.round(m),back=cal.back;cal=null;Object.assign(st,back);Object.assign(o,{lv:e,wait:true,peak:e,dip:e,at:performance.now(),last:'',hits:0,t0:0,fresh:false});draw();
+  const msg='Your trumpet is tuned! '+(k===-2?'It is a B♭ trumpet. ':k===0?'It is a C trumpet. ':'It is in another key, and I will follow it. ')+(Math.abs(t)>.12?'It sounds a little '+(t>0?'high':'low')+', and I will follow it. ':'');
+  tell(msg+'Now play '+list()[0].n+'.');const R=$('res');R.querySelector('b').textContent='✓';R.querySelector('span').textContent=msg;R.hidden=false;clearTimeout(rt);rt=setTimeout(()=>{R.hidden=true},5000)}
+function calEnd(){if(cal){Object.assign(st,cal.back);cal=null}}
 function holdOn(i,ms){clearInterval(hold&&hold.id);hold={i,ms,at:performance.now(),b:list()[i].b,must:list()[i].must,w:list()[i].w};hold.id=setInterval(drain,40)}
 function holdOff(){if(hold){clearInterval(hold.id);hold=null}}
 function drain(){if(!hold)return;const q=Math.max(0,1-(performance.now()-hold.at)/hold.ms);$('kb').style.setProperty('--l',(q*100).toFixed(1)+'%');
@@ -264,7 +283,7 @@ function paint(){
   btn($('songs'),O.map(i=>S[i].n+'<small>Level '+lev(i)+'</small>'),O.indexOf(st.s),i=>{stop();st.s=O[i];st.p=st.i=0;draw()});
   btn($('steps'),s.steps.map((a,i)=>a[0]+'<small>'+(isOpen(i)?'★'.repeat(stars(i))+'☆'.repeat(3-stars(i)):'Locked')+'</small>'),st.p,i=>{
     if(!isOpen(i)){tell('Locked. Get 3 stars on '+s.steps[i-1][0]+' first.');$('heard').scrollIntoView({block:'nearest'});return}stop();st.p=i;st.i=0;draw()});
-  btn($('key'),['B♭','C'],TR?0:1,i=>{TR=i?0:-2;try{localStorage.setItem('trumpet-key',TR)}catch(e){}draw()});
+  btn($('key'),['B♭','C'],TR===-2?0:TR===0?1:-1,i=>{TR=i?0:-2;try{localStorage.setItem('trumpet-key',TR)}catch(e){}draw()});
   btn($('speeds'),SP.map(a=>a[0]),st.v,i=>{st.v=i;draw()});
   $('name').textContent=x.n;$('say').innerHTML=`<b>${x.t}</b><span class="fg">${lips(x.w)}</span><span>${x.cue}</span>`;$('end').textContent=s.end;
   [...$('steps').children].forEach((b,i)=>b.setAttribute('aria-disabled',!isOpen(i)));$('pts').textContent=pr.pts+' points';$('open').hidden=pr.all;
@@ -279,10 +298,11 @@ function paint(){
   let a0=st.i,a1=st.i;while(same(A[a0-1],x))a0--;while(same(A[a1+1],x))a1++;const tot=a1-a0+1,no=st.i-a0+(hold&&!timer?1:0);
   $('rep').innerHTML=tot>1?`Play ${x.n} ${tot} times <span aria-label="${no} done">${Array.from({length:tot},(_,i)=>`<i class="${i<no?'d':''}"></i>`).join('')}</span>`:'';
   lyrics();
+  $('cal').textContent=TR!==-2&&TR!==0?'Trumpet tuned ✓ Tune again':'Tune my trumpet';if(cal)$('goal').textContent='Play the 5 notes, one at a time. Keep each one steady.';
   $('play').textContent=timer?'Stop':'Play for me';
   try{localStorage.setItem('trumpet',JSON.stringify(st))}catch(e){}
 }
-function stop(){flush();holdOff();clearTimeout(timer);timer=0;if(mic){mic.last='';mic.hits=0;mic.t0=0;mic.wait=false;mic.fresh=false}}
+function stop(){if(cal){calEnd();if(mic){mic.wait=false}}flush();holdOff();clearTimeout(timer);timer=0;if(mic){mic.last='';mic.hits=0;mic.t0=0;mic.wait=false;mic.fresh=false}}
 function run(){holdOff();if(list()[st.i].b>=2)holdOn(st.i,list()[st.i].b*beat());timer=setTimeout(()=>{st.i=(st.i+1)%list().length;run();draw();sound()},list()[st.i].b*beat())}
 const move=d=>{stop();if(d>0){if(st.i===list().length-1&&td>=0){st.i=0;const m=count();keep();draw();tell(m);return}step(isOpen(st.p+1))}else st.i=Math.max(0,st.i-1);draw();sound()};
 $('back').onclick=()=>move(-1);$('next').onclick=()=>move(1);
@@ -295,7 +315,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mic)end
 const NM=TN;
 const tell=t=>{$('heard').hidden=!t;$('heard').textContent=t||''};
 function endMic(t){
-  flush();holdOff();
+  flush();holdOff();if(cal){calEnd();setTimeout(draw,0)}
   if(mic){clearInterval(mic.id);mic.stream.getTracks().forEach(x=>x.onended=null);mic.stream.getTracks().forEach(x=>x.stop());mic.ctx.close().catch(()=>{});mic=null}session('playback');
   document.body.classList.remove('play');$('lvl').hidden=true;$('listen').textContent='Listen to me';$('listen').setAttribute('aria-pressed','false');tell(t)}
 function pitch(b,sr){
@@ -313,6 +333,7 @@ function hear(){
   if(o.ctx.state!=='running')o.ctx.resume().catch(()=>{});
   if(e>1e-6){o.alive=Date.now();if(e>.004)tries=0}else if(Date.now()-o.alive>1500){revive();return}
   if(e>.003)o.quiet=Date.now();else if(Date.now()-o.quiet>8000){o.quiet=Date.now();tell('I hear almost nothing. Play near the phone.')}
+  if(cal){calNote(o,b,e);ear(o.pp>=0?o.pp-TR:-1);return}
   if(hold&&hold.must){const p=e>.003?pitch(b.subarray(2560),o.ctx.sampleRate)-TR:-1;ear(p);
     if(p>0&&Math.abs(p-hold.w)<.7)o.bad=0;else if((o.bad=(o.bad||0)+1)>20){hold.at=performance.now();if(o.bad===21)tell('It stopped. Play '+TN[hold.w%12]+' again and keep it going until the yellow is gone.')}return}
   let q=0;for(let i=3328;i<4096;i++)q+=b[i]*b[i];q=Math.sqrt(q/768);const now=performance.now();
@@ -327,7 +348,7 @@ function hear(){
   let ok,got;
   // A trumpet note holds one steady pitch at the exact height we want. A voice slides about.
   let p=pitch(b.subarray(2560),o.ctx.sampleRate);if(p>=0)p-=TR;const m=p<0?-1:Math.round(p),still=p>=0&&Math.abs(p-o.pp)<.2&&m===o.pm;
-  o.still=still?o.still+1:0;o.pp=p;o.pm=m;ok=m===x.w;got=m>0&&o.still>7?m:0;ear(p);
+  o.still=still?o.still+1:0;o.pp=p;o.pm=m;ok=m===x.w;got=m>0&&o.still>7?m:0;ear(p);$('lvl').firstElementChild.textContent=m>0&&o.still>3?'Hearing '+TN[m%12]:'Microphone';
   const need=ok&&o.still>=6?0:1e9;
   // Repeated notes can blur into one: if the note after them is already sounding, count up to 2 missed ones.
   let nj=st.i+1;while(list()[nj]&&list()[nj].w===x.w)nj++;
@@ -359,7 +380,8 @@ function finish(sec){
 const goalNext=(k,h)=>{const [a,b]=k.split('-').map(Number);return S[a].steps[b][1].slice(0,-1).reduce((z,x)=>z+x.b*.6,0)*[2,4/3,1][h]*1.45+.6};
 $('dayb').onclick=()=>{const d=$('day');d.hidden=!d.hidden;$('dayb').setAttribute('aria-expanded',!d.hidden)};
 $('day').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();goTask(b.id==='go'?left():+b.dataset.t);$('day').hidden=true;$('dayb').setAttribute('aria-expanded',false);keep();draw();tell(TASK[td]+': play it '+NEED[td]+(NEED[td]>1?' times':' time')+'. Tap Listen to me to start.');$('listen').scrollIntoView({block:'center'})};
-$('again').onclick=()=>{stop();st.i=0;draw();tell('Ready. Play '+list()[0].n+'.')};
+$('cal').onclick=async()=>{if(!mic)await $('listen').onclick();if(!mic)return;stop();cal={r:[],bad:0,lv:0,back:{s:st.s,p:st.p,i:0}};st.s=TUNE;st.p=st.i=0;Object.assign(mic,{still:0,pp:-1});draw();tell('Play a steady C with no buttons. Then follow the yellow buttons: D, E, F, G.')};
+$('again').onclick=()=>{if(cal){cal.r=[];cal.bad=0;st.i=0;draw();tell('Start from C, with no buttons.');return}stop();st.i=0;draw();tell('Ready. Play '+list()[0].n+'.')};
 $('open').onclick=()=>{pr.all=true;keep();draw()};
 let wt=0;$('own').oninput=()=>{const v=$('own').value.slice(0,2000),n=S[st.s].n;if(n.startsWith('Mouranatah'))pr.words=v;else(pr.mine=pr.mine||{})[n.replace(/ \(.*/,'')]=v;try{localStorage.setItem('trumpet-progress',JSON.stringify(pr))}catch(e){}lyrics();clearTimeout(wt);wt=setTimeout(keep,900)};
 let sure=0;$('reset').onclick=()=>{const b=$('reset');if(!sure){sure=setTimeout(()=>{sure=0;b.textContent='Reset my points'},4000);b.textContent='Tap again to erase everything';return}
