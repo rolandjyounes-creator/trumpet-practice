@@ -28,7 +28,7 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1 1 auto}
 </style>
 <header><div class="top"><h1>Trumpet practice</h1><p id="pts" aria-label="Points"></p></div>
-<button id="dayb" aria-expanded="false"></button><section id="day" aria-label="Today's practice" hidden></section><div id="cats"></div><div class="row scroll" id="songs"></div><div class="row" id="steps"></div></header>
+<button id="dayb" aria-expanded="false"></button><section id="day" aria-label="Today's practice" hidden></section><button id="pgb">My progress</button><div id="cats"></div><div class="row scroll" id="songs"></div><div class="row" id="steps"></div></header>
 <style>
 .case{background:var(--case);padding:16px 10px 0}
 .now{display:flex;align-items:center;gap:16px;padding:0 6px 14px;min-height:104px}
@@ -63,6 +63,11 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 @media (max-height:700px){.play #lad,.play #val{height:190px}.play .v .tube{height:84px}.play .v.dn .cap{top:36px}}
 #cal{width:100%;background:none;box-shadow:inset 0 0 0 2px #ffffff55}.play #cal{display:none}
 #staff{margin:0 6px 10px;overflow:hidden;line-height:0}#staff svg{display:block;fill:#fff}#staff .ln{stroke:#ffffff66;stroke-width:1}#staff .bl{stroke:#ffffff66;stroke-width:1.2}#staff .lg,#staff .stm{stroke:#fff;stroke-width:1.3}#staff .ms{fill:#0b1322}#stN{transition:transform .18s ease-out}#staff .past{opacity:.38}#staff .now1{fill:var(--gold)}#staff .now1 .lg,#staff .now1 .stm{stroke:var(--gold)}
+#pgb{background:none;box-shadow:inset 0 0 0 2px #ffffff55;width:100%;min-height:46px}
+#prog{width:min(100% - 24px,520px);max-height:88dvh;overflow:auto;border:0;border-radius:18px;padding:0 16px 18px;background:var(--felt);color:#fff}#prog::backdrop{background:#000a}
+#prog .hd{position:sticky;top:0;z-index:2;background:var(--felt);padding:16px 0 10px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}#prog h2{margin:0;font-size:22px}#prog h3{margin:18px 0 8px;font-size:17px;color:var(--gold)}#prog #pgp{margin:0 0 10px;font-size:16px}
+#pgl button{position:relative;overflow:hidden;width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;text-align:start;background:var(--deep);padding-bottom:14px}#pgl small{font-size:15px;font-weight:400;white-space:nowrap}#pgl i{position:absolute;left:0;bottom:0;height:5px;width:var(--w);background:var(--gold)}
+#pgc{width:100%;background:var(--gold);color:#221a08}#pgt{width:100%;height:120px;margin-top:10px;font-size:16px}
 .end{margin:0;padding:8px 6px 12px;font-size:14px;color:#c9d3e6;text-align:right}
 </style>
 <section class="case" aria-label="Trumpet">
@@ -107,6 +112,7 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 <li><b>No trumpet yet?</b> Press <b>Next</b> or <b>Play for me</b> to see the buttons and hear each song.</li>
 <li><b>With your piano:</b> most trumpets are in B♭, so a trumpet C sounds like B♭ on the piano. The notes here are written for trumpet. A few songs have a different key from the piano page, to suit beginners.</li>
 <li><b>Tune my trumpet:</b> when you can play C, D, E, F and G, do this once. The page learns how your trumpet sounds and follows you better. Until then, the page works without it.</li>
+<li><b>My progress:</b> shows all your songs: finished, started and not started. Tap a song to continue it. <b>Copy my progress</b> also gives a link that brings your stars to another phone.</li>
 <li><b>Talking:</b> the page ignores most voices, but singing a steady note can still count. Your sound stays on your phone and is not recorded.</li>
 <li>Trumpet is loud. At home, a practice mute helps, and the page can still hear you if the phone is close.</li>
 <li><b>Hymns:</b> notes follow the <a href="https://www.sjmaronite.org/files/liturgy/Music_Book.pdf">Maronite Music Book</a> (2012) and <a href="https://irp.cdn-website.com/7490b026/files/uploaded/Liturgical+RItes+2016+2020+2025.pdf">Liturgical Music for the Maronite Church</a>, moved to a key that suits the trumpet. The speed is a suggestion.</li>
@@ -116,6 +122,7 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 <li>No sound? Turn off silent mode on your phone and raise the volume.</li></ul>
 <p style="margin:18px 0 8px">My trumpet is in (most are B♭):</p><div class="row" id="key"></div>
 <div class="row" style="margin-top:20px"><button id="open">Open all lines</button><button id="reset">Reset my points</button></div></section>
+<dialog id="prog" aria-labelledby="pgh"><div class="hd"><h2 id="pgh">My progress</h2><button id="pgx">Close</button></div><p id="pgp"></p><button id="pgc">Copy my progress</button><textarea id="pgt" aria-label="My progress as text" hidden readonly></textarea><div id="pgl"></div></dialog>
 <div id="res" role="status" hidden><b></b><span></span></div></main>
 <script>
 {
@@ -461,6 +468,22 @@ $('listen').onclick=async()=>{
   }catch(e){endMic(e&&e.name==='NotFoundError'?'No microphone was found.':'The microphone is not available here. Open this page in Safari or Chrome, not inside another app. If you are in Safari already, reload the page, tap Listen to me and choose Allow.')}
   finally{busyMic=false}
 };
+// My progress: every song on one screen, and a text to copy. The link in it carries only points, stars and practice days.
+const SITE='https://rolandjyounes-creator.github.io/trumpet-practice/',songsAll=()=>[...new Set(CATS.flatMap(c=>c[1]))];
+const got3=i=>S[i].steps.filter((t,p)=>(pr.stars[i+'-'+p]||0)>=3).length,begun=i=>S[i].steps.some((t,p)=>pr.stars[i+'-'+p]>0);
+const groups=()=>{const a=songsAll(),f=a.filter(i=>got3(i)===S[i].steps.length),b=a.filter(i=>begun(i)&&!f.includes(i)).sort((x,y)=>got3(y)/S[y].steps.length-got3(x)/S[x].steps.length);return[['Finished',f],['Started',b],['Not started',a.filter(i=>!begun(i))]]};
+const starRow=i=>S[i].steps.map((t,p)=>Math.min(3,pr.stars[i+'-'+p]||0)).join('');
+const code=()=>Math.round(pr.pts)+'~'+S.map((g,i)=>begun(i)?i+'-'+starRow(i):'').filter(Boolean).join('.')+'~'+(pr.days||[]).slice(-60).map(d=>d.replace(/-/g,'')).join('.');
+function progText(){const [f,b,n]=groups().map(g=>g[1]);return 'Trumpet progress: '+Math.round(pr.pts)+' points\n\nFinished ('+f.length+'): '+(f.map(i=>S[i].n).join(', ')||'none yet')+'\n\nStarted ('+b.length+'):\n'+(b.map(i=>'- '+S[i].n+': '+S[i].steps.map((t,p)=>t[0]+' '+(pr.stars[i+'-'+p]||0)+'★').join(', ')).join('\n')||'none')+'\n\nNot started ('+n.length+'): '+(n.map(i=>S[i].n).join(', ')||'none')+'\n\nTo open this progress on another phone:\n'+SITE+'#p='+code()}
+function progShow(){
+  $('pgl').innerHTML=groups().map(([t,a])=>a.length?`<h3>${t} (${a.length})</h3>`+a.map(i=>{const d=got3(i),z=S[i].steps.length;return`<button data-s="${i}"><span dir="auto">${S[i].n}</span><small>${d===z?'★★★':d+' of '+z+' done'}</small><i style="--w:${(d/z*100).toFixed(0)}%"></i></button>`}).join(''):'').join('');
+  $('pgp').textContent=Math.round(pr.pts)+' points. A line is done when it has 3 stars.';$('pgc').textContent='Copy my progress';$('prog').showModal();$('prog').scrollTop=0}
+$('pgb').onclick=()=>{stop();draw();progShow()};
+$('pgx').onclick=()=>$('prog').close();
+$('pgl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.s;stop();const p=S[i].steps.findIndex((t,p)=>(pr.stars[i+'-'+p]||0)<3);st.s=i;st.p=Math.max(0,p);st.i=0;$('prog').close();draw();scrollTo(0,0)};
+$('pgc').onclick=async()=>{const t=progText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=$('pgt');a.value=t;a.hidden=false;a.focus();a.select();try{ok=document.execCommand('copy')}catch(z){}if(ok)a.hidden=true}$('pgc').textContent=ok?'Copied ✓ Now paste it in the chat':'Hold the text below, then Copy'};
+try{const h=decodeURIComponent(location.hash).match(/^#p=(\d+)~([\d.\-]*)~([\d.]*)$/);if(h){const z={r:pr.r,pts:Math.min(1e6,+h[1]),stars:{},days:h[3].split('.').filter(x=>/^\d{8}$/.test(x)).map(x=>x.slice(0,4)+'-'+x.slice(4,6)+'-'+x.slice(6))};
+  for(const q of h[2].split('.')){const [i,r]=q.split('-');if(r&&S[i])[...r].forEach((c,p)=>{if(+c)z.stars[+i+'-'+p]=Math.min(3,+c)})}merge(z);keep();history.replaceState(null,'',location.pathname)}}catch(e){}
 draw();
 }
 </script></body></html>
