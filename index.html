@@ -266,8 +266,10 @@ function calNote(o,b,e){
   const p=e>.003?pitch(b.subarray(2560),o.ctx.sampleRate):-1,still=p>=0&&Math.abs(p-o.pp)<.2;o.still=still?o.still+1:0;o.pp=p;
   const c=cal.r,i=c.length,last=c[i-1];if(o.still<(i?12:18)||p<45||p>90)return;
   if(i&&Math.abs(p-last)<.6)return;
-  if(i&&Math.abs(p-last-(UP[i]-UP[i-1]))>.6){if(o.still===24){if(++cal.bad>3||Math.abs(p-c[0])<.5){cal.r=[p];cal.bad=0;st.i=1;draw();tell('Starting again. Good C. Now play D.')}else tell('That was not '+list()[i].n+'. '+list()[i].t+', and use your lips to go just one step higher.')}return}
-  c.push(p);cal.lv=Math.max(cal.lv,e);cal.bad=0;
+  // A stray sound or a wrong key does not spoil the tuning: it goes in a second list, which takes over only if it becomes the start of a new scale.
+  if(i&&Math.abs(p-last-(UP[i]-UP[i-1]))>.6){if(o.still!==24)return;let z=(cal.z||[]);if(z.length&&Math.abs(p-z.at(-1))<.6)return;z=[...z,p];while(z.length>1&&z.some((v,k)=>k&&Math.abs(v-z[k-1]-(UP[k]-UP[k-1]))>.6))z.shift();cal.z=z;
+    if(z.length>=3||z.length>=i&&i<3&&z.length>1){cal.r=z;cal.z=[];st.i=z.length;draw();tell('Good. Now '+'play '+list()[st.i].n+'.')}else tell('Not yet. '+list()[i].t+' for '+list()[i].n+', or start again from C.');return}
+  c.push(p);cal.lv=Math.max(cal.lv,e);cal.z=[];
   if(c.length<5){st.i=c.length;draw();tell('Good. Now play '+list()[st.i].n+'.');return}
   const d=c.map((v,j)=>v-UP[j]).sort((a,b)=>a-b),m=d[2];TR=m;try{localStorage.setItem('trumpet-key',m)}catch(z){}
   const k=Math.round(m),t=m-Math.round(m),back=cal.back;cal=null;Object.assign(st,back);Object.assign(o,{lv:e,wait:true,peak:e,dip:e,at:performance.now(),last:'',hits:0,t0:0,fresh:false});draw();
