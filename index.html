@@ -61,6 +61,7 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 .v small{margin-top:6px;font-size:14px;color:#c9d3e6}.v.dn .cap{top:48px;background:var(--gold);color:#221a08;box-shadow:0 0 0 4px #fff}.v.dn .rod{top:90px;height:20px}.v.nx .cap{box-shadow:0 0 0 4px var(--gold)}.v.dn small{color:var(--gold);font-weight:700}
 #air{grid-column:1/-1;position:relative;height:38px;border-radius:19px;background:#16233b;overflow:hidden;display:grid;place-items:center;font-weight:700;color:#fff}#air i{position:absolute;inset:0 auto 0 0;width:var(--l,100%);background:var(--gold)}#air b{position:relative;padding:0 12px;border-radius:12px;background:#0b1322cc;font-size:15px;line-height:24px}
 @media (max-height:700px){.play #lad,.play #val{height:190px}.play .v .tube{height:84px}.play .v.dn .cap{top:36px}}
+#hardb{width:100%}#hardb[hidden],#hp[hidden]{display:none}#hp p{margin:0 0 8px;font-size:16px}#seq .lp{box-shadow:inset 0 0 0 3px var(--gold)}
 #cal{width:100%;background:none;box-shadow:inset 0 0 0 2px #ffffff55}.play #cal{display:none}
 #staff{margin:0 6px 10px;overflow:hidden;line-height:0}#staff svg{display:block;fill:#fff}#staff .ln{stroke:#ffffff66;stroke-width:1}#staff .bl{stroke:#ffffff66;stroke-width:1.2}#staff .lg,#staff .stm{stroke:#fff;stroke-width:1.3}#staff .ms{fill:#0b1322}#stN{transition:transform .18s ease-out}#staff .past{opacity:.38}#staff .now1{fill:var(--gold)}#staff .now1 .lg,#staff .now1 .stm{stroke:var(--gold)}
 #pgb{background:none;box-shadow:inset 0 0 0 2px #ffffff55;width:100%;min-height:46px}
@@ -95,6 +96,8 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 <button id="listen" aria-pressed="false">Listen to me</button>
 <button id="cal">Tune my trumpet</button>
 <div id="lvl" hidden><span style="min-width:6.4em">Microphone</span><div><i></i></div></div>
+<button id="hardb" aria-pressed="false">Repeat the hard part</button>
+<div id="hp" hidden><p id="hpt"></p><div class="row"><button id="hpe">Earlier notes</button><button id="hpl">Later notes</button></div></div>
 <p id="goal"></p>
 <div class="row" id="speeds"></div>
 <div id="seq"></div>
@@ -112,6 +115,7 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 <li><b>No trumpet yet?</b> Press <b>Next</b> or <b>Play for me</b> to see the buttons and hear each song.</li>
 <li><b>With your piano:</b> most trumpets are in B♭, so a trumpet C sounds like B♭ on the piano. The notes here are written for trumpet. A few songs have a different key from the piano page, to suit beginners.</li>
 <li><b>Tune my trumpet:</b> when you can play C, D, E, F and G, do this once. The page learns how your trumpet sounds and follows you better. Until then, the page works without it.</li>
+<li><b>Repeat the hard part:</b> practise a few notes instead of the whole line. The page picks the place where you stopped or were slowest. To choose it yourself, tap Repeat the hard part, then tap the first and last note in the list. Play it 3 good times and you go back to the whole line.</li>
 <li><b>My progress:</b> shows all your songs: finished, started and not started. Tap a song to continue it. <b>Copy my progress</b> also gives a link that brings your stars to another phone.</li>
 <li><b>Talking:</b> the page ignores most voices, but singing a steady note can still count. Your sound stays on your phone and is not recorded.</li>
 <li>Trumpet is loud. At home, a practice mute helps, and the page can still hear you if the phone is close.</li>
@@ -178,7 +182,7 @@ const syl=(t,at,dur)=>{if(/[\u0600-\u06ff]/.test(t))dur=0;const a=t.split(' ');l
   return a.map((q,i)=>q==='~'?'':`<span class="${i<cur?'was':i===cur?(dur&&at===cur?'is run':'is'):''}"${i===cur&&dur?` style="--d:${dur}ms"`:''}>${q.replace(/-$/,'')}</span>${q.endsWith('-')?'':' '}`).join('')};
 function lyrics(){
   const a=list(),x=a[st.i],E=$('ly');const own=S[st.s].own||(S[st.s].n==='Mouranatah'?4:0);$('mine').hidden=!own;if(own&&$('own').dataset.s!==String(st.s)){$('own').dataset.s=st.s;$('own').value=mineGet();$('mine').querySelector('label').textContent='Words of '+S[st.s].n+': type or paste them, one row for each of the '+own+' lines'}E.hidden=!x.ly&&!x.own;
-  if(x.ly){let nx=a.slice(st.i+1).find((y,i)=>y.at===0);let dur=0;if(timer){let b=x.b;const t=x.ly.split(' ');for(let j=1;t[x.at+j]==='~';j++)b+=a[st.i+j].b;dur=b*beat()}
+  if(x.ly){let nx=a.slice(st.i+1).find((y,i)=>y.at===0);let dur=0;if(timer){let b=x.b;const t=x.ly.split(' ');for(let j=1;t[x.at+j]==='~';j++)b+=a[st.i+j]?a[st.i+j].b:0;dur=b*beat()}
     E.innerHTML='<p>'+syl(x.ly,x.at,dur)+'</p><p class="nx">'+(nx?syl(nx.ly,-1,0):'')+'</p>'}
   else if(x.own){const w=mineGet().split('\n').map(q=>q.trim()).filter(Boolean),y=a.slice(st.i).find(q=>q.own!==x.own);E.innerHTML='<p><span class="is"></span></p><p class="nx"></p>';
     E.querySelector('span').textContent=w[x.own-1]||'';E.querySelector('.nx').textContent=w.length?(y?w[y.own-1]||'':''):'Add the words below to see them here.'}
@@ -257,7 +261,16 @@ const SP=[['Slow',50],['Medium',75],['Normal',100]];
 let st={s:FIRST,p:0,i:0,v:0},timer=0,ac,mic=null;
 try{Object.assign(st,JSON.parse(localStorage.getItem('trumpet')||'{}'))}catch(e){}
 const fix=()=>{if(td>=0){const q=pr.day&&pr.day.t[td];if(!q||q[0]!==st.s||q[1]!==st.p)td=-1}if(!S[st.s]||st.s===TUNE&&!cal)st.s=FIRST;if(!S[st.s].steps[st.p])st.p=0;while(!isOpen(st.p)){st.p--;st.i=0}if(!S[st.s].steps[st.p][1][st.i])st.i=0;if(!SP[st.v])st.v=0};
-const list=()=>S[st.s].steps[st.p][1];
+// Repeat the hard part: a few notes of the line, played round and round. While it is on, list() holds only those notes.
+let loop=null,hard={};try{const v=JSON.parse(localStorage.getItem('trumpet-hard')||'{}');if(v&&typeof v==='object')hard=v}catch(e){}
+const key=()=>st.s+'-'+st.p,looping=()=>!!loop&&loop.k===key(),list=()=>looping()?loop.L:full();
+function setLoop(a,b,n=0){const F=full();a=Math.max(0,Math.min(a,F.length-2));b=Math.max(a+1,Math.min(b,F.length-1));const L=F.slice(a,b+1);loop={k:key(),a,b,L,n,pick:-1};st.i=0}
+const names=(a,b)=>{const q=full().slice(a,b+1).map(x=>x.n);return q.length>9?q.slice(0,9).join(' ')+' …':q.join(' ')};
+// Finds the note that took longest to reach, compared with how fast the rest was played.
+function slowest(tm){const F=list(),d=[];for(let i=1;i<F.length;i++)if(tm[i]&&tm[i-1])d.push([i,(tm[i]-tm[i-1])/1000,F[i-1].b]);if(d.length<4)return null;
+  const m=d.map(x=>x[1]/x[2]).sort((x,y)=>x-y)[d.length>>1],w=d.map(([i,t,b])=>[i,t-b*m]).sort((x,y)=>y[1]-x[1])[0];return w[1]>.7?w[0]:null}
+const saveHard=()=>{try{localStorage.setItem('trumpet-hard',JSON.stringify(hard))}catch(e){}};
+const full=()=>S[st.s].steps[st.p][1];
 // Progress: r counts resets, so an older saved copy can never bring back points that were reset.
 let pr={r:0,pts:0,all:false,stars:{}},save=null;
 try{Object.assign(pr,JSON.parse(localStorage.getItem('trumpet-progress')||'{}'))}catch(e){}
@@ -312,7 +325,7 @@ const GL={clef:'M376 415C374 427 376 428 382 434C398 449 419 470 438 491C522 583
 let staffKey='',staffX=[],staffW=0;
 const SPC=9,LET='CDEFGAB';
 function staff(){
-  const s=S[st.s],A=list(),K=st.s+'-'+st.p,box=$('staff');
+  const s=S[st.s],A=list(),K=key()+(looping()?'r'+loop.a+'-'+loop.b:''),box=$('staff');
   if(K!==staffKey){staffKey=K;
     const all=s.steps.flatMap(t=>t[1].flatMap(n=>n.keys.map(k=>k[0]))),sh=SHIFT(all),pos=m=>{const n=NM[(m+sh)%12];return[(Math.floor((m+sh)/12)-1)*7+LET.indexOf(n[0])-30,n[1]==='♯'?'s':n[1]?'f':'']};
     const P=A.flatMap(n=>n.keys.map(k=>pos(k[0])[0])),hi=Math.max(8,...P),lo=Math.min(0,...P),top=Math.max(1.6,(hi-8)/2+1),H=(4+top+Math.max(1.8,-lo/2+1))*SPC,base=(4+top)*SPC,y=p=>base-p*SPC/2,g=(k,x,yy)=>`<path d="${GL[k]}" transform="translate(${x.toFixed(1)} ${yy.toFixed(1)}) scale(${SPC/250} ${-SPC/250})"/>`;
@@ -342,12 +355,12 @@ function paint(){
   $('name').textContent=x.n;$('say').innerHTML=`<b>${x.t}</b><span class="fg">${lips(x.w)}</span><span>${x.cue}</span>`;$('end').textContent=s.end;
   [...$('steps').children].forEach((b,i)=>b.setAttribute('aria-disabled',!isOpen(i)));$('pts').textContent=pr.pts+' points';$('open').hidden=pr.all;
   const h=stars(st.p);$('goal').textContent=h>=3?'3 stars done. Play it again for more points.':'Next star ('+SPD[h]+'): play it in '+goalAt(h+1).toFixed(1)+' seconds or less.';
-  $('bar').firstChild.textContent=s.n+', '+s.steps[st.p][0]+(td>=0&&pr.day?' ('+(Math.min(pr.day.n[td]+1,NEED[td]))+' of '+NEED[td]+')':'');today();
+  $('bar').firstChild.textContent=s.n+', '+s.steps[st.p][0]+(td>=0&&pr.day?' ('+(Math.min(pr.day.n[td]+1,NEED[td]))+' of '+NEED[td]+')':'');today();if(loop&&!looping())loop=null;$('hardb').hidden=!!cal||full().length<6;$('hardb').textContent=loop?'Stop repeating':'Repeat the hard part';$('hardb').setAttribute('aria-pressed',!!loop);$('hp').hidden=!loop;$('goal').hidden=!!loop;if(loop){$('hpt').textContent='Repeating: '+names(loop.a,loop.b)+(mic?'. Good times: '+loop.n+' of 3':'. Tap Listen to me to play it, or Play for me to hear it.');$('bar').firstChild.textContent='Hard part, '+loop.n+' of 3'}
   const nx=y&&y.w!==x.w?y:0,F=['Pointer','Middle','Ring'];
   $('kb').innerHTML=`<div id="lad"><span style="top:5px">Tighter lips</span><span style="bottom:5px">Looser lips</span><i id="ear" hidden></i>${s.lad.map(w=>`<button class="${w===x.w?'on':w===nx.w?'nx':''}" data-m="${w}" style="top:${lad(w)}%" aria-label="${TN[w%12]}${w>71?' high':''}">${TN[w%12]}${w>71?'↑':w<60?'↓':''}</button>`).join('')}</div>
 <div id="val">${F.map((f,i)=>`<div class="v${x.f.includes(i+1)?' dn':''}${nx&&nx.f.includes(i+1)&&!x.f.includes(i+1)?' nx':''}"><span class="cap">${i+1}</span><span class="rod"></span><span class="tube"></span><small>${f}</small></div>`).join('')}</div>
 <div id="air"><i></i><b>${hold?'Keep blowing':x.b>=2?'Long note: blow and hold':'Blow'}</b></div>`;if(!hold)$('kb').style.setProperty('--l','100%');
-  $('seq').innerHTML=list().map((a,i)=>(a.line?`<i>Line ${a.line}</i>`:'')+`<button data-i="${i}" aria-current="${i===st.i}">${a.n}</button>`).join('');
+  $('seq').innerHTML=(loop?'<i>To choose the part yourself, tap its first note, then its last note.</i>':'')+full().map((a,i)=>(a.line?`<i>Line ${a.line}</i>`:'')+`<button data-i="${i}"${loop&&(loop.pick>=0?i===loop.pick:i>=loop.a&&i<=loop.b)?' class="lp"':''} aria-current="${i===st.i+(loop?loop.a:0)}">${a.n}</button>`).join('');
   const A=list(),same=(a,b)=>a&&b&&a.keys.map(k=>k[0]).join()===b.keys.map(k=>k[0]).join();
   let a0=st.i,a1=st.i;while(same(A[a0-1],x))a0--;while(same(A[a1+1],x))a1++;const tot=a1-a0+1,no=st.i-a0+(hold&&!timer?1:0);
   $('rep').innerHTML=tot>1?`Play ${x.n} ${tot} times <span aria-label="${no} done">${Array.from({length:tot},(_,i)=>`<i class="${i<no?'d':''}"></i>`).join('')}</span>`:'';
@@ -358,10 +371,10 @@ function paint(){
 }
 function stop(){if(cal){calEnd();if(mic){mic.wait=false}}flush();holdOff();clearTimeout(timer);timer=0;if(mic){mic.last='';mic.hits=0;mic.t0=0;mic.wait=false;mic.fresh=false}}
 function run(){holdOff();if(list()[st.i].b>=2)holdOn(st.i,list()[st.i].b*beat());timer=setTimeout(()=>{st.i=(st.i+1)%list().length;run();draw();sound()},list()[st.i].b*beat())}
-const move=d=>{stop();if(d>0){if(st.i===list().length-1&&td>=0){st.i=0;const m=count();keep();draw();tell(m);return}step(isOpen(st.p+1))}else st.i=Math.max(0,st.i-1);draw();sound()};
+const move=d=>{stop();if(loop){st.i=(st.i+d+list().length)%list().length;draw();sound();return}if(d>0){if(st.i===list().length-1&&td>=0){st.i=0;const m=count();keep();draw();tell(m);return}step(isOpen(st.p+1))}else st.i=Math.max(0,st.i-1);draw();sound()};
 $('back').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('play').onclick=()=>{endMic();if(timer){stop();draw()}else{st.i=0;run();draw();sound()}};
-$('seq').onclick=e=>{const b=e.target.closest('button');if(b){stop();st.i=+b.dataset.i;draw();sound()}};
+$('seq').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;stop();if(loop){if(loop.pick<0||loop.pick===i){loop.pick=i;draw();tell('Now tap the last note of the part.')}else{setLoop(Math.min(i,loop.pick),Math.max(i,loop.pick));draw();tell('Repeating '+names(loop.a,loop.b)+'.')}return}st.i=i;draw();sound()};
 $('kb').onclick=e=>{const b=e.target.closest('button');if(b)tone(+b.dataset.m,1.2)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mic)endMic('Listening stopped because you left the page. Tap Listen to me to go on.');if(timer){stop();draw()}}});
 
@@ -410,6 +423,7 @@ function hear(){
   if(jump||(ok&&(o.fresh||(st.i>0&&want.join()!==o.last)))){
     if(++o.hits>=need){
       if(st.i===0)o.t0=now;if(jump)st.i=nj;
+      if(st.i===0||!o.tm)o.tm=[];o.tm[st.i]=now;
       o.gap=Math.max(80,Math.min(400,list()[st.i].b*250));
       o.last=list()[st.i].keys.map(k=>k[0]%12).join();o.hits=0;o.low=q;o.at=now;o.fresh=false;
       const n=list()[st.i],sec=o.t0?(now-o.t0)/1000:0;holdOff();if(n.b>=2)holdOn(st.i,n.b*600*[2,4/3,1][Math.min(2,stars(st.p))]);
@@ -420,7 +434,13 @@ function hear(){
 }
 const ear=p=>{const E=$('ear');if(!E)return;E.hidden=!(p>0);if(p>0)E.style.top=Math.max(3,Math.min(97,lad(p)))+'%'};
 let rt=0;
+const toast=(a,b)=>{const R=$('res');R.querySelector('b').textContent=a;R.querySelector('span').textContent=b;R.hidden=false;clearTimeout(rt);rt=setTimeout(()=>{R.hidden=true},5000)};
 function finish(sec){
+  if(loop){st.i=0;const ok=sec&&sec<=list().slice(0,-1).reduce((a,x)=>a+x.b*.6,0)*2*1.45+.8;if(ok){loop.n++;pr.pts+=5}
+    if(loop.n>=3){loop=null;delete hard[key()];saveHard();keep();draw();tell('3 good times! Now play the whole line again. Play '+list()[0].n+'.');toast('★','The hard part is getting easy. +5 points. Now play the whole line.');return}
+    keep();draw();tell(ok?'Good! +5 points. '+loop.n+' of 3. Again: play '+list()[0].n+'.':'Good, you finished it. Now a little faster, without stopping. Play '+list()[0].n+'.');return}
+  const sl=mic&&mic.tm?slowest(mic.tm):null;if(sl!==null){hard[key()]=sl;saveHard()}
+  const slow=sl!==null?' Slowest part: '+names(Math.max(0,sl-2),Math.min(full().length-1,sl+1))+'. Tap Repeat the hard part to practise it.':'';
   if(!sec){st.i=0;draw();tell('Finished. To earn points, start from the first note.');return}
   const k=st.s+'-'+st.p,had=stars(st.p),name=S[st.s].steps[st.p][0],lim=goalAt(Math.min(3,had+1));let q=0;while(q<3&&sec<=goalAt(q+1))q++;
   const now=Math.max(had,q),won=now===3&&had<3,inDay=td>=0;pr.pts+=10+10*q+(won?50:0);pr.stars[k]=now;
@@ -428,7 +448,7 @@ function finish(sec){
   if(inDay)st.i=0;
   else if(won){const e=step(true);t+=e===1?S[st.s].steps[st.p][0]+' is open!':'You finished '+S[st.s].n+'!'}else st.i=0;
   if(now<3)t+='Your time: '+sec.toFixed(1)+' s. '+(q>had?SPD[q-1]+' star! ':'')+'Next star: '+goalNext(k,now).toFixed(1)+' s or less.';
-  if(more)t+=' '+more;
+  if(more)t+=' '+more;if(now<3||q<3)t+=slow;
   keep();draw();tell(t+' Play '+list()[0].n+'.');
   const R=$('res');R.querySelector('b').textContent='★'.repeat(now)+'☆'.repeat(3-now);R.querySelector('span').textContent=t;R.hidden=false;clearTimeout(rt);rt=setTimeout(()=>{R.hidden=true},5000)}
 const goalNext=(k,h)=>{const [a,b]=k.split('-').map(Number);return S[a].steps[b][1].slice(0,-1).reduce((z,x)=>z+x.b*.6,0)*[2,4/3,1][h]*1.45+.6};
@@ -436,6 +456,14 @@ $('dayb').onclick=()=>{const d=$('day');d.hidden=!d.hidden;$('dayb').setAttribut
 $('day').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();goTask(b.id==='go'?left():+b.dataset.t);$('day').hidden=true;$('dayb').setAttribute('aria-expanded',false);keep();draw();tell(TASK[td]+': play it '+NEED[td]+(NEED[td]>1?' times':' time')+'. Tap Listen to me to start.');$('listen').scrollIntoView({block:'center'})};
 $('cal').onclick=async()=>{if(!mic)await $('listen').onclick();if(!mic)return;stop();cal={r:[],bad:0,lv:0,back:{s:st.s,p:st.p,i:0}};st.s=TUNE;st.p=st.i=0;Object.assign(mic,{still:0,pp:-1});draw();tell('Play a steady C with no buttons. Then follow the yellow buttons: D, E, F, G.')};
 $('again').onclick=()=>{if(cal){cal.r=[];cal.bad=0;st.i=0;draw();tell('Start from C, with no buttons.');return}stop();st.i=0;draw();tell('Ready. Play '+list()[0].n+'.')};
+$('hardb').onclick=()=>{
+  if(loop){stop();loop=null;st.i=0;draw();tell('Back to the whole line. Play '+list()[0].n+'.');return}
+  const F=full(),stuck=mic&&!mic.wait&&st.i>1&&performance.now()-mic.at>2500?st.i:st.i>1&&!mic?st.i:null,at=stuck??hard[key()]??null;stop();
+  if(at===null||at>=F.length)setLoop(0,4);else setLoop(at-3,at+2);
+  draw();tell((at===null?'Repeating the first notes. ':stuck!==null?'Repeating the part where you stopped. ':'Repeating the part where you were slowest. ')+'Play it 3 good times. First note: '+list()[0].n+'.')};
+const slide=d=>{const n=loop.b-loop.a,F=full().length-1;stop();let a=Math.max(0,Math.min(F-n,loop.a+d));setLoop(a,a+n);draw();tell('Repeating '+names(loop.a,loop.b)+'. Play '+list()[0].n+'.')};
+$('hpe').onclick=()=>slide(-2);$('hpl').onclick=()=>slide(2);
+$('res').onclick=()=>{$('res').hidden=true};
 $('open').onclick=()=>{pr.all=true;keep();draw()};
 let wt=0;$('own').oninput=()=>{const v=$('own').value.slice(0,2000),n=S[st.s].n;if(n.startsWith('Mouranatah'))pr.words=v;else(pr.mine=pr.mine||{})[n.replace(/ \(.*/,'')]=v;try{localStorage.setItem('trumpet-progress',JSON.stringify(pr))}catch(e){}lyrics();clearTimeout(wt);wt=setTimeout(keep,900)};
 let sure=0;$('reset').onclick=()=>{const b=$('reset');if(!sure){sure=setTimeout(()=>{sure=0;b.textContent='Reset my points'},4000);b.textContent='Tap again to erase everything';return}
