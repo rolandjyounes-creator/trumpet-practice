@@ -72,11 +72,11 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 .end{margin:0;padding:8px 6px 12px;font-size:14px;color:#c9d3e6;text-align:right}
 </style>
 <section class="case" aria-label="Trumpet">
-<div id="bar"><span></span><button id="again">Start again</button></div>
+<div id="bar"><span></span><button id="turn"></button><button id="again">Start again</button></div>
 <div class="now"><div id="name"></div><div id="say" aria-live="polite"></div></div>
-<div id="staff" role="img" aria-label="Music staff with the clé de sol. The yellow note is the one to play."></div>
+<div class="mid"><div id="staff" role="img" aria-label="Music staff with the clé de sol. The yellow note is the one to play."></div>
 <p id="rep"></p>
-<div id="ly" lang="mul" dir="auto"></div>
+<div id="ly" lang="mul" dir="auto"></div></div>
 <div id="kb"></div><p class="end" id="end"></p></section>
 <style>
 .ctl{padding:16px;display:grid;gap:12px}
@@ -94,6 +94,7 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 <div class="go"><button id="back">Back</button><button id="play">Play for me</button><button id="next">Next</button></div>
 <p id="heard" role="status" hidden></p>
 <button id="listen" aria-pressed="false">Listen to me</button>
+<p id="turnh">Listen to me opens sideways. Turn your phone on its side: the keys are bigger and your hand does not cover the microphone.</p>
 <button id="cal">Tune my trumpet</button>
 <div id="lvl" hidden><span style="min-width:6.4em">Microphone</span><div><i></i></div></div>
 <button id="hardb" aria-pressed="false">Repeat the hard part</button>
@@ -102,6 +103,31 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 <div class="row" id="speeds"></div>
 <div id="seq"></div>
 <div id="mine" hidden><label for="own">Words of Mouranatah: type or paste the chorus, one line for each of the 4 lines</label><textarea id="own" rows="4" dir="auto" autocomplete="off"></textarea></div></section>
+<style>
+/* Sideways phone. Listening fills the screen: a thin bar, what to play, then the valves. */
+#turnh{margin:0;font-size:16px}#turnh[hidden],#turn[hidden]{display:none}
+.play #bar{gap:8px}.play #bar span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.play #bar button{font-size:15px;padding:4px 10px}
+.wide main{max-width:none}
+.wide header{grid-template-columns:1.3fr 1fr 1fr;gap:10px;padding:12px 16px}.wide header>*{grid-column:1/-1}.wide .top{grid-column:1;justify-content:flex-start;gap:16px}.wide #dayb{grid-column:2;min-height:46px;font-size:16px}.wide #pgb{grid-column:3}.wide h1{font-size:20px;white-space:nowrap}.wide #pts{font-size:17px}.wide #dayb,.wide #pgb{font-size:15px;padding-inline:12px}.wide #dayb *{white-space:nowrap}.wide #steps{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:3px 16px}.wide #steps button{flex:1 0 auto;padding-block:4px}
+.wide .case{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;padding:10px 16px 0;align-items:center}.wide .case>*{grid-column:1/-1}.wide .now{grid-column:1!important;min-height:0;padding:0;max-width:340px}.wide .mid{grid-column:2!important}
+.wide #name{font-size:50px;min-width:70px}.wide #name.two{font-size:38px;gap:12px;min-width:0}.wide #say{font-size:16px;line-height:1.3}.wide #say b{font-size:17px}
+.wide #staff{margin-bottom:4px}.wide #rep{min-height:0;margin-bottom:2px;font-size:16px}.wide #ly{min-height:0;padding:0 6px 6px}.wide #ly p{font-size:22px}.wide #ly .nx{display:none}.wide .end{padding:4px 0 8px}
+.wide .ctl{grid-template-columns:1fr 1fr;gap:10px 12px;padding:12px 16px}.wide .ctl>*{grid-column:1/-1}.wide .go{grid-column:1!important}.wide .go button,.wide #listen{min-height:50px;font-size:17px}.wide .go button{padding-inline:6px}.wide #listen{grid-column:2!important;grid-row:1}.wide .go{grid-row:1}.wide #cal{grid-column:1!important}.wide #hardb{grid-column:2!important}
+.wide.play main{position:fixed;inset:0;width:100vw;width:100dvw;height:100vh;height:100dvh;display:grid;background:var(--case);overflow:hidden;gap:6px 14px;padding:8px 14px 10px}
+.rot.wide.play main{inset:0 auto auto 100%;width:100vh;width:100dvh;height:100vw;height:100dvw;transform:rotate(90deg);transform-origin:0 0}
+.wide.play .case,.wide.play .ctl{display:contents}
+.wide.play :is(header,.tips,.go,.end,#cal,#hp,#goal,#speeds,#hbox,#seq,#mine,#turnh){display:none}
+.wide.play #bar{grid-area:bar;flex-wrap:nowrap;padding:0;gap:8px;margin-right:312px}.wide.play #bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wide.play #bar button,.wide.play #hardb,.wide.play #listen{min-height:44px;font-size:15px;padding:4px 10px;width:auto}
+.wide.play #listen{grid-area:bar!important;justify-self:end;width:128px;align-self:center}.wide.play #hardb{grid-area:bar!important;justify-self:end;width:168px;margin-right:136px;align-self:center;background:#ffffff26;color:#fff}
+.wide.play .now{grid-area:now!important;max-width:none}.wide.play .mid{grid-area:mid!important;align-self:center}.wide.play #heard{grid-area:hrd!important;font-size:16px;line-height:1.3;padding:8px 12px;background:#ffffff1c;align-self:end;overflow:auto;max-height:86px}.wide.play #lvl{grid-area:lvl!important;font-size:14px;gap:8px;align-self:start}.wide.play #lvl span{min-width:0!important}.wide.play #lvl div{background:#ffffff26}
+.wide.play main{grid-template:"bar bar" auto "now kb" auto "mid kb" minmax(0,1fr) "hrd kb" auto "lvl kb" auto/minmax(0,1fr) minmax(300px,46%)}
+.wide #kb{grid-column:1/-1}.wide.play #kb{grid-area:kb!important;padding:0;gap:8px 14px;align-content:center}.wide #lad,.wide #val,.wide.play #lad,.wide.play #val{height:184px}.wide .v .tube{height:84px}.wide .v.dn .cap{top:36px}.wide .v .rod{top:36px;height:60px}.wide #air{height:34px}
+.wide.play #ly p{font-size:20px}
+.wide.low.play #ly p{font-size:19px;line-height:1.25}.wide.low.play main{gap:4px 14px;padding-block:6px}.wide.low.play #ly{padding-bottom:2px}.wide.low.play #staff{margin-bottom:0}
+.wide.tiny.play .mid:has(#ly:not([hidden])) #staff{display:none}.wide.tiny.play #bar button,.wide.tiny.play #hardb,.wide.tiny.play #listen{min-height:40px}.wide.tiny.play #name{font-size:42px}
+.wide.play #lad{height:clamp(170px,calc(var(--vh) - 126px),218px)}.wide.play #val{align-self:end}.wide.low.play #lvl{display:none}.wide.low.play #heard{max-height:58px}.wide.tiny.play #lad,.wide.tiny.play #val{height:172px}.wide.tiny.play .v .tube{height:72px}.wide.tiny.play #name{font-size:42px}
+.wide.play #res{bottom:auto;top:58px;max-width:430px;padding:8px 16px}.wide.play #res b{font-size:24px}.wide.play #res span{font-size:16px;line-height:1.3;display:block}
+</style>
 <section class="tips"><h2>How to use it</h2><ul>
 <li><b>First sound:</b> close your lips, say "mmm", then blow so that they buzz. Put the mouthpiece in the middle of your lips and keep buzzing. A bad sound is normal in the first days.</li>
 <li><b>Buttons:</b> use your right hand. Button 1 is the pointer finger, 2 the middle finger, 3 the ring finger. Yellow buttons are pressed all the way down. If none is yellow, press nothing.</li>
@@ -116,6 +142,7 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 <li><b>With your piano:</b> most trumpets are in B♭, so a trumpet C sounds like B♭ on the piano. The notes here are written for trumpet. A few songs have a different key from the piano page, to suit beginners.</li>
 <li><b>Tune my trumpet:</b> when you can play C, D, E, F and G, do this once. The page learns how your trumpet sounds and follows you better. Until then, the page works without it.</li>
 <li><b>Repeat the hard part:</b> practise a few notes instead of the whole line. The page picks the place where you stopped or were slowest. To choose it yourself, tap Repeat the hard part, then tap the first and last note in the list. Play it 3 good times and you go back to the whole line.</li>
+<li><b>Sideways view:</b> Listen to me fills the screen sideways. Turn your phone on its side. It works even if rotation is locked on your phone. If you like it better standing up, tap Upright view.</li>
 <li><b>My progress:</b> shows all your songs: finished, started and not started. Tap a song to continue it. <b>Copy my progress</b> also gives a link that brings your stars to another phone.</li>
 <li><b>Talking:</b> the page ignores most voices, but singing a steady note can still count. Your sound stays on your phone and is not recorded.</li>
 <li>Trumpet is loud. At home, a practice mute helps, and the page can still hear you if the phone is close.</li>
@@ -381,10 +408,17 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mic)end
 // Listening: one note is found by its pitch, a chord by checking that each of its notes is in the sound.
 const NM=TN;
 const tell=t=>{$('heard').hidden=!t;$('heard').textContent=t||''};
+// Sideways is the normal view for listening. On an upright phone the page turns itself, so it also works with rotation lock on.
+let upright=false;try{upright=localStorage.getItem('practice-upright')==='1'}catch(e){}
+function shape(){
+  const b=document.body.classList,play=b.contains('play'),land=innerWidth>innerHeight&&innerHeight<=560&&innerWidth>=560,tall=innerHeight>innerWidth&&innerWidth<=560,rot=tall&&play&&!upright,H=rot?innerWidth:innerHeight;document.body.style.setProperty('--vh',H+'px');b.toggle('low',H<=350);b.toggle('tiny',H<=318);
+  const was=b.contains('wide');b.toggle('wide',land||rot);b.toggle('rot',rot);$('turnh').hidden=!tall||upright;$('turn').hidden=!tall;$('turn').textContent=upright?'Sideways view':'Upright view';return was!==(land||rot)}
+let sized=0;addEventListener('resize',()=>{clearTimeout(sized);sized=setTimeout(()=>{shape();draw()},120)});
+$('turn').onclick=()=>{upright=!upright;try{localStorage.setItem('practice-upright',upright?'1':'0')}catch(e){}shape();draw()};
 function endMic(t){
   flush();holdOff();if(cal){calEnd();setTimeout(draw,0)}
   if(mic){clearInterval(mic.id);mic.stream.getTracks().forEach(x=>x.onended=null);mic.stream.getTracks().forEach(x=>x.stop());mic.ctx.close().catch(()=>{});mic=null}session('playback');
-  document.body.classList.remove('play');$('lvl').hidden=true;$('listen').textContent='Listen to me';$('listen').setAttribute('aria-pressed','false');tell(t)}
+  const was=document.body.classList.contains('play');document.body.classList.remove('play');shape();if(was&&document.body.classList.contains('wide'))document.querySelector('.case').scrollIntoView();$('lvl').hidden=true;$('listen').textContent='Listen to me';$('listen').setAttribute('aria-pressed','false');tell(t)}
 function pitch(b,sr){
   const W=1024,M=Math.min(b.length-W-1,Math.ceil(sr/120)),d=new Float32Array(M+1);let sum=0;
   for(let t=1;t<=M;t++){let e=0;for(let i=0;i<W;i++){const q=b[i]-b[i+t];e+=q*q}sum+=e;d[t]=sum?e*t/sum:1}
@@ -500,7 +534,7 @@ $('listen').onclick=async()=>{
   try{
     const n=await openMic();tries=0;
     mic={...n,quiet:Date.now(),alive:Date.now(),t:new Float32Array(16384),f:new Float32Array(8192),hits:0,last:'',low:1,at:0,gap:80,wait:false,peak:0,dip:0,t0:0,fresh:false,said:0,pp:-1,still:0,yh:0,nh:0,lp:0,lv:0};
-    document.body.classList.add('play');scrollTo(0,0);$('lvl').hidden=false;mic.id=setInterval(hear,15);$('listen').textContent='Stop listening';$('listen').setAttribute('aria-pressed','true');
+    document.body.classList.add('play');shape();scrollTo(0,0);$('lvl').hidden=false;mic.id=setInterval(hear,15);$('listen').textContent='Stop listening';$('listen').setAttribute('aria-pressed','true');
     tell('Listening. Play '+list()[st.i].n);
   }catch(e){endMic(e&&e.name==='NotFoundError'?'No microphone was found.':'The microphone is not available here. Open this page in Safari or Chrome, not inside another app. If you are in Safari already, reload the page, tap Listen to me and choose Allow.')}
   finally{busyMic=false}
@@ -521,6 +555,7 @@ $('pgl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.
 $('pgc').onclick=async()=>{const t=progText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=$('pgt');a.value=t;a.hidden=false;a.focus();a.select();try{ok=document.execCommand('copy')}catch(z){}if(ok)a.hidden=true}$('pgc').textContent=ok?'Copied ✓ Now paste it in the chat':'Hold the text below, then Copy'};
 try{const h=decodeURIComponent(location.hash).match(/^#p=(\d+)~([\d.\-]*)~([\d.]*)$/);if(h){const z={r:pr.r,pts:Math.min(1e6,+h[1]),stars:{},days:h[3].split('.').filter(x=>/^\d{8}$/.test(x)).map(x=>x.slice(0,4)+'-'+x.slice(4,6)+'-'+x.slice(6))};
   for(const q of h[2].split('.')){const [i,r]=q.split('-');if(r&&S[i])[...r].forEach((c,p)=>{if(+c)z.stars[+i+'-'+p]=Math.min(3,+c)})}merge(z);keep();history.replaceState(null,'',location.pathname)}}catch(e){}
+shape();
 draw();
 }
 </script></body></html>
