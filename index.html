@@ -155,6 +155,7 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 <li><b>أبانا الذي:</b> an ancient chant. Hold the first long note while you sing the first words freely, then play the short notes for the last words.</li>
 <li><b>ليلة الميلاد هيا:</b> the tune is Regent Square by Henry Smart (1867). Type the words from your book in the white box, one row for each line.</li>
 <li><b>البنت الشلبية:</b> the traditional folk tune, written out by <a href="https://octunes.blogspot.com/2011/10/bint-el-shalabiya.html">Jack Campin</a>. Singers may change small notes. Add the words yourself in the white box.</li>
+<li><b>Screen turns dark?</b> The page asks your phone to stay awake while it listens or plays. If it still goes dark, turn off Low Power Mode, or set Auto-Lock to Never in Settings, Display &amp; Brightness, while you practise.</li>
 <li>No sound? Turn off silent mode on your phone and raise the volume.</li></ul>
 <p style="margin:18px 0 8px">My trumpet is in (most are B♭):</p><div class="row" id="key"></div>
 <div class="row" style="margin-top:20px"><button id="open">Open all lines</button><button id="reset">Reset my points</button></div></section>
@@ -398,7 +399,7 @@ function paint(){
   $('rep').innerHTML=tot>1?`Play ${x.n} ${tot} times <span aria-label="${no} done">${Array.from({length:tot},(_,i)=>`<i class="${i<no?'d':''}"></i>`).join('')}</span>`:'';
   lyrics();staff();
   $('cal').textContent=TR!==-2&&TR!==0?'Trumpet tuned ✓ Tune again':'Tune my trumpet';if(cal)$('goal').textContent='Play the 5 notes, one at a time. Keep each one steady.';
-  $('play').textContent=timer?'Stop':'Play for me';
+  $('play').textContent=timer?'Stop':'Play for me';awake();
   try{localStorage.setItem('trumpet',JSON.stringify(st))}catch(e){}
 }
 function stop(){if(cal){calEnd();if(mic){mic.wait=false}}flush();holdOff();clearTimeout(timer);timer=0;if(mic){mic.last='';mic.hits=0;mic.t0=0;mic.wait=false;mic.fresh=false}}
@@ -424,6 +425,15 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mic)end
 // Listening: one note is found by its pitch, a chord by checking that each of its notes is in the sound.
 const NM=TN;
 const tell=t=>{$('heard').hidden=!t;$('heard').textContent=t||''};
+// Keep the screen on while the page listens or plays, because nobody touches it then.
+let lock=null,locking=false;
+async function awake(){
+  const want=(!!mic||!!timer)&&!document.hidden;
+  if(!want){if(lock){const l=lock;lock=null;l.release().catch(()=>{})}return}
+  if(lock||locking||!navigator.wakeLock)return;locking=true;
+  try{const l=await navigator.wakeLock.request('screen');l.addEventListener('release',()=>{if(lock===l)lock=null});lock=l}catch(e){}finally{locking=false}
+}
+setInterval(awake,3000);document.addEventListener('visibilitychange',awake);
 // Sideways is the normal view for listening. On an upright phone the page turns itself, so it also works with rotation lock on.
 let upright=false;try{upright=localStorage.getItem('practice-upright')==='1'}catch(e){}
 function shape(){
