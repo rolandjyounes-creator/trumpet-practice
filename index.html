@@ -127,6 +127,9 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 .wide.tiny.play .mid:has(#ly:not([hidden])) #staff{display:none}.wide.tiny.play #bar button,.wide.tiny.play #hardb,.wide.tiny.play #listen{min-height:40px}.wide.tiny.play #name{font-size:42px}
 .wide.play #lad{height:clamp(170px,calc(var(--vh) - 126px),218px)}.wide.play #val{align-self:end}.wide.low.play #lvl{display:none}.wide.low.play #heard{max-height:58px}.wide.tiny.play #lad,.wide.tiny.play #val{height:172px}.wide.tiny.play .v .tube{height:72px}.wide.tiny.play #name{font-size:42px}
 .wide.play #res{bottom:auto;top:58px;max-width:430px;padding:8px 16px}.wide.play #res b{font-size:24px}.wide.play #res span{font-size:16px;line-height:1.3;display:block}
+#staff{cursor:pointer}
+#staff .hit{fill:transparent}
+#rep:empty{pointer-events:none}.wide.play #rep:empty{display:none}#val,#air{cursor:pointer}
 </style>
 <section class="tips"><h2>How to use it</h2><ul>
 <li><b>First sound:</b> close your lips, say "mmm", then blow so that they buzz. Put the mouthpiece in the middle of your lips and keep buzzing. A bad sound is normal in the first days.</li>
@@ -143,6 +146,8 @@ header{padding:22px 16px 14px;display:grid;gap:14px}
 <li><b>Tune my trumpet:</b> when you can play C, D, E, F and G, do this once. The page learns how your trumpet sounds and follows you better. Until then, the page works without it.</li>
 <li><b>Repeat the hard part:</b> practise a few notes instead of the whole line. The page picks the place where you stopped or were slowest. To choose it yourself, tap Repeat the hard part, then tap the first and last note in the list. Play it 3 good times and you go back to the whole line.</li>
 <li><b>Sideways view:</b> Listen to me fills the screen sideways. Turn your phone on its side. It works even if rotation is locked on your phone. If you like it better standing up, tap Upright view.</li>
+<li><b>What is this note?</b> Tap any note on the music lines and the page tells you its buttons and lips.</li>
+<li><b>Play on the screen:</b> tap the valves or the yellow note on the ladder. You hear it and the song moves on. It is practice only; stars come from your real trumpet.</li>
 <li><b>My progress:</b> shows all your songs: finished, started and not started. Tap a song to continue it. <b>Copy my progress</b> also gives a link that brings your stars to another phone.</li>
 <li><b>Talking:</b> the page ignores most voices, but singing a steady note can still count. Your sound stays on your phone and is not recorded.</li>
 <li>Trumpet is loud. At home, a practice mute helps, and the page can still hear you if the phone is close.</li>
@@ -310,12 +315,12 @@ const had3=(a,b)=>pr.stars[a+'-'+b]||0;
 const step=ok=>{if(st.i<list().length-1){st.i++;return 0}st.i=0;if(ok&&st.p<S[st.s].steps.length-1){st.p++;return 1}return 2};
 const beat=()=>60000/SP[st.v][1];
 let TR=-2;try{const v=parseFloat(localStorage.getItem('trumpet-key'));if(Math.abs(v)<40)TR=v}catch(e){}
-function tone(n,d){
-  if(mic)return;
-  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();
-  const t=ac.currentTime+.01,f=440*2**((n+TR-69)/12),o=ac.createOscillator(),q=ac.createBiquadFilter(),g=ac.createGain();
+function tone(n,d,tap){
+  if(mic&&!tap)return;
+  try{const live=mic?mic.ctx:null;if(!live){ac=ac||new(window.AudioContext||window.webkitAudioContext)()}const A=live||ac;if(A.state!=='running')A.resume();
+  const t=A.currentTime+.01,f=440*2**((n+TR-69)/12),o=A.createOscillator(),q=A.createBiquadFilter(),g=A.createGain();
   o.type='sawtooth';o.frequency.setValueAtTime(f*.985,t);o.frequency.linearRampToValueAtTime(f,t+.05);q.type='lowpass';q.Q.value=.8;q.frequency.setValueAtTime(f*1.5,t);q.frequency.linearRampToValueAtTime(f*5,t+.07);q.frequency.linearRampToValueAtTime(f*3.4,t+d);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.17,t+.04);g.gain.setValueAtTime(.15,t+Math.max(.05,d-.07));g.gain.linearRampToValueAtTime(0,t+d);o.connect(q).connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.17,t+.04);g.gain.setValueAtTime(.15,t+Math.max(.05,d-.07));g.gain.linearRampToValueAtTime(0,t+d);o.connect(q).connect(g).connect(A.destination);o.start(t);o.stop(t+d+.05)}catch(e){}
 }
 const sound=()=>{const x=list()[st.i];x.keys.forEach(k=>tone(k[0],timer?x.b*beat()/1000*.9:Math.min(2.4,Math.max(.7,x.b*beat()/1000))))};
 const btn=(el,a,cur,fn)=>{el.innerHTML=a.map((x,i)=>`<button aria-pressed="${i===cur}">${x}</button>`).join('');[...el.children].forEach((b,i)=>b.onclick=()=>fn(i))};
@@ -364,7 +369,7 @@ function staff(){
       for(const [p,a] of q){o+=g(head,x,y(p));if(a)o+=g(a,x-11,y(p));if(dot)o+=`<circle cx="${x+hw+5}" cy="${y(p)-(p%2?0:SPC/2)}" r="1.9"/>`;
         for(let l=-2;l>=p;l-=2)o+=`<path class="lg" d="M${x-3} ${y(l)}h${hw+6}"/>`;for(let l=10;l<=p;l+=2)o+=`<path class="lg" d="M${x-3} ${y(l)}h${hw+6}"/>`}
       if(head!=='w'){const X=up?x+hw-.6:x+.6,e=up?y(q.at(-1)[0])-3.4*SPC:y(q[0][0])+3.4*SPC;o+=`<path class="stm" d="M${X} ${up?y(q[0][0])-1.5:y(q.at(-1)[0])+1.5}V${e}"/>`;if(b<1)o+=g((b<=.375?'s':'f')+(up?'u':'d'),X-.6,e)}
-      out+=`<g class="n">${o}</g>`;x+=hw+(b<1?17:15+9*Math.min(b,4))});
+      out+=`<g class="n">${o}<rect class="hit" x="${x-9}" y="0" width="${hw+22}" height="${H.toFixed(0)}"/></g>`;x+=hw+(b<1?17:15+9*Math.min(b,4))});
     staffW=x+6;
     const ln=(a,b)=>[0,2,4,6,8].map(l=>`<path class="ln" d="M${a} ${y(l)}H${b}"/>`).join('');
     box.innerHTML=`<svg width="100%" height="${H.toFixed(0)}" aria-hidden="true">${ln(0,2000)}<g id="stN">${out}</g><rect width="40" height="${H.toFixed(0)}" class="ms"/>${ln(0,40)}${g('clef',7,y(2))}</svg>`}
@@ -402,7 +407,18 @@ const move=d=>{stop();if(loop){st.i=(st.i+d+list().length)%list().length;draw();
 $('back').onclick=()=>move(-1);$('next').onclick=()=>move(1);
 $('play').onclick=()=>{endMic();if(timer){stop();draw()}else{st.i=0;run();draw();sound()}};
 $('seq').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;stop();if(loop){if(loop.pick<0||loop.pick===i){loop.pick=i;draw();tell('Now tap the last note of the part.')}else{setLoop(Math.min(i,loop.pick),Math.max(i,loop.pick));draw();tell('Repeating '+names(loop.a,loop.b)+'.')}return}st.i=i;draw();sound()};
-$('kb').onclick=e=>{const b=e.target.closest('button');if(b)tone(+b.dataset.m,1.2)};
+// Playing on the screen: the key sounds, and the right one moves the song on. It gives no stars; those are for the real instrument.
+let taps='';
+function tapKey(m){
+  const x=list()[st.i],me=key()+'-'+st.i;tone(m,mic?.55:1.1,true);if(cal||timer)return;if(mic){mic.mute=performance.now()+750}
+  const need=x.keys.map(k=>k[0]);
+  if(!need.includes(m)){
+    tell('That is '+TN[m%12]+'. Now tap '+x.n+'.');return}
+  if(!taps.startsWith(me+':'))taps=me+':';if(!taps.includes(','+m+';'))taps+=','+m+';';if(!need.every(k=>taps.includes(','+k+';')))return;
+  flush();holdOff();taps='';if(mic)Object.assign(mic,{t0:0,at:performance.now(),wait:false,hits:0,fresh:false,last:need.map(k=>k%12).join(),gap:80});
+  if(st.i<list().length-1){st.i++;draw();tell('Yes! Now tap '+list()[st.i].n+'.')}
+  else{st.i=0;draw();tell('Well done, you reached the end! Playing on the screen is practice only. For stars, tap Listen to me and play on your real trumpet.')}}
+$('kb').onclick=e=>{const b=e.target.closest('button');if(b)tapKey(+b.dataset.m);else if(e.target.closest('#val,#air'))tapKey(list()[st.i].keys[0][0])};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mic)endMic('Listening stopped because you left the page. Tap Listen to me to go on.');if(timer){stop();draw()}}});
 
 // Listening: one note is found by its pitch, a chord by checking that each of its notes is in the sound.
@@ -438,6 +454,8 @@ function hear(){
   if(hold&&hold.must){const p=e>.003?pitch(b.subarray(2560),o.ctx.sampleRate)-TR:-1;ear(p);
     if(p>0&&Math.abs(p-hold.w)<.7)o.bad=0;else if((o.bad=(o.bad||0)+1)>20){hold.at=performance.now();if(o.bad===21)tell('It stopped. Play '+TN[hold.w%12]+' again and keep it going until the yellow is gone.')}return}
   let q=0;for(let i=3328;i<4096;i++)q+=b[i]*b[i];q=Math.sqrt(q/768);const now=performance.now();
+  if(o.mute){if(now<o.mute){o.at=now;o.low=q;return}o.mute=0} // a key tapped on the screen is not the real instrument
+
   // After a finished line, wait for the last note to fade (or a clear new press) before the next try can start.
   if(o.wait){o.peak=Math.max(o.peak*.995,q);o.dip=Math.min(o.dip,q);
     const press=now-o.at>450&&q>o.dip*1.8&&q>.002;
@@ -549,6 +567,8 @@ function progText(){const [f,b,n]=groups().map(g=>g[1]);return 'Trumpet progress
 function progShow(){
   $('pgl').innerHTML=groups().map(([t,a])=>a.length?`<h3>${t} (${a.length})</h3>`+a.map(i=>{const d=got3(i),z=S[i].steps.length;return`<button data-s="${i}"><span dir="auto">${S[i].n}</span><small>${d===z?'★★★':d+' of '+z+' done'}</small><i style="--w:${(d/z*100).toFixed(0)}%"></i></button>`}).join(''):'').join('');
   $('pgp').textContent=Math.round(pr.pts)+' points. A line is done when it has 3 stars.';$('pgc').textContent='Copy my progress';$('prog').showModal();$('prog').scrollTop=0}
+// Tap a note on the music lines to see where it is.
+$('staff').onclick=e=>{const A=list();const g=e.target.closest('.n');if(!g)return;const b=[...$('stN').querySelectorAll('.n')].indexOf(g);if(!A[b])return;const n=A[b];tell(n.n+': '+n.t+'. '+lips(n.w)+'.')};
 $('pgb').onclick=()=>{stop();draw();progShow()};
 $('pgx').onclick=()=>$('prog').close();
 $('pgl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.s;stop();const p=S[i].steps.findIndex((t,p)=>(pr.stars[i+'-'+p]||0)<3);st.s=i;st.p=Math.max(0,p);st.i=0;$('prog').close();draw();scrollTo(0,0)};
